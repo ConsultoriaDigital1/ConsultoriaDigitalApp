@@ -6,7 +6,7 @@ let analisisPedido = 0;
 let analisisWorkflows = null;
 const analisisEstado = { categoria: 'todas', cliente: '', desde: '', hasta: '', ocultos: false };
 
-const AN_CLAVES = ['turnos_bot', 'turnos_total', 'conv_bot', 'conversaciones', 'recordatorios', 'asistencias', 'mensajes_bot', 'errores_bot', 'ventas', 'leads', 'cobros', 'usuarios', 'visitas'];
+const AN_CLAVES = ['turnos_bot', 'turnos_total', 'conv_bot', 'conversaciones', 'recordatorios', 'asistencias', 'mensajes_bot', 'errores_bot', 'reservas', 'reservas_bot', 'noches', 'ventas', 'leads', 'cobros', 'cobros_bot', 'usuarios', 'visitas'];
 const AN_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 (function analisisEstilos() {
@@ -68,7 +68,11 @@ const AN_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
   .an-wf label{display:flex;gap:8px;align-items:center;color:var(--text);padding:3px 0}
   .an-wf label.inactivo{opacity:.55}
   .an-ayuda{font-size:12px;color:var(--muted);margin:0}
-  .an-dialog .an-pie{display:flex;gap:8px;justify-content:flex-end}
+  .an-dialog .an-pie{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  .an-dialog details{border:1px solid var(--border2);border-radius:10px;padding:8px 12px;background:var(--bg2)}
+  .an-dialog details[open]{display:grid;gap:10px;padding-bottom:12px}
+  .an-dialog summary{cursor:pointer;color:var(--text-hi);font-weight:600;font-size:14px}
+  .an-dialog.an-ancho{width:min(860px,96vw);max-height:92vh;overflow:auto}
   .an-chat-boton{position:fixed;right:24px;bottom:24px;z-index:900;background:var(--lime);color:#11161b;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;font-size:14px;box-shadow:var(--shadow-lg);cursor:pointer}
   .an-chat{position:fixed;right:24px;bottom:24px;z-index:901;width:min(460px,calc(100vw - 32px));height:min(640px,calc(100vh - 120px));background:var(--surface);border:1px solid var(--border2);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden}
   .an-chat header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
@@ -216,6 +220,7 @@ function tarjetaAnalisis(c, mes, previo) {
     <div class="an-acciones">
       <button class="btn btn-primary btn-sm" type="button" onclick="verClienteAnalisis('${id}')">Ver detalle</button>
       <button class="btn btn-ghost btn-sm" type="button" onclick="abrirPdfAnalisis('${id}')">PDF</button>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="abrirResumenAnalisis('${id}')">Resumen ejecutivo</button>
       <button class="btn btn-ghost btn-sm" type="button" onclick="abrirConfigAnalisis('${id}')">Configurar</button>
     </div></article>`;
 }
@@ -236,7 +241,10 @@ function dibujarDetalle() {
   if (claves.includes('conversaciones')) graficos.push(svgBarras('Conversaciones por mes', 'Resueltas por el bot y derivadas a una persona', meses, [['Resueltas por el bot', '#d5f114', m => anValor(c, 'conv_bot', m)], ['Pasaron a una persona', '#5b6b78', m => (anValor(c, 'conversaciones', m) == null ? null : Math.max(0, anValor(c, 'conversaciones', m) - (anValor(c, 'conv_bot', m) || 0)))]]));
   if (claves.includes('recordatorios')) graficos.push(svgBarras('Recordatorios por mes', 'Confirmaron asistencia y sin confirmar', meses, [['Confirmaron', '#d5f114', m => anValor(c, 'asistencias', m)], ['Sin confirmar', '#5b6b78', m => (anValor(c, 'recordatorios', m) == null ? null : Math.max(0, anValor(c, 'recordatorios', m) - (anValor(c, 'asistencias', m) || 0)))]]));
   if (claves.includes('mensajes_bot')) graficos.push(svgBarras('Mensajes atendidos por el bot', 'Ejecuciones de n8n por mes; en rojo, las que fallaron', meses, [['Atendidos', '#d5f114', m => anValor(c, 'mensajes_bot', m)], ['Con error', '#f87168', m => anValor(c, 'errores_bot', m)]]));
-  for (const k of ['ventas', 'leads', 'cobros', 'usuarios', 'visitas'].filter(k => claves.includes(k))) graficos.push(svgBarras(analisisData.metricas[k].label + ' por mes', '', meses, [[analisisData.metricas[k].label, '#d5f114', m => anValor(c, k, m)]]));
+  const resto = (total, parte) => m => (anValor(c, total, m) == null ? null : Math.max(0, anValor(c, total, m) - (anValor(c, parte, m) || 0)));
+  if (claves.includes('reservas')) graficos.push(svgBarras('Reservas confirmadas por mes', 'Sin intervención (bot o web) y cargadas por una persona', meses, [['Sin intervención', '#d5f114', m => anValor(c, 'reservas_bot', m)], ['Por una persona', '#5b6b78', resto('reservas', 'reservas_bot')]]));
+  if (claves.includes('cobros') && claves.includes('cobros_bot')) graficos.push(svgBarras('Comprobantes validados por mes', 'Validados solos por el sistema y revisados a mano', meses, [['Validados solos', '#d5f114', m => anValor(c, 'cobros_bot', m)], ['A mano', '#5b6b78', resto('cobros', 'cobros_bot')]]));
+  for (const k of ['noches', 'ventas', 'leads', 'cobros', 'usuarios', 'visitas'].filter(k => claves.includes(k) && !(k === 'cobros' && claves.includes('cobros_bot')))) graficos.push(svgBarras(analisisData.metricas[k].label + ' por mes', '', meses, [[analisisData.metricas[k].label, '#d5f114', m => anValor(c, k, m)]]));
   const tabla = claves.length ? `<table class="an-tabla"><thead><tr><th>Métrica</th>${meses.map(m => `<th>${anMesCorto(m)}</th>`).join('')}</tr></thead><tbody>${claves.map(k => `<tr><td>${esc(analisisData.metricas[k].label)}</td>${meses.map(m => { const v = c.metricas[k]?.[m]; return `<td class="${v?.origen === 'manual' ? 'manual' : ''}" title="${v ? 'Origen: ' + v.origen : ''}">${anNum(v?.valor)}</td>`; }).join('')}</tr>`).join('')}</tbody></table><p class="an-ayuda">En amarillo, lo cargado a mano (pisa a lo automático de ese mes).</p>` : '<p class="an-vacio">Todavía no hay números para este proyecto.</p>';
   const errores = c.estadoFuentes.filter(f => !f.ok);
   $('analisis-root').innerHTML = `
@@ -249,6 +257,7 @@ function dibujarDetalle() {
       <label>Desde <input type="month" value="${esc(analisisEstado.desde)}" onchange="analisisEstado.desde=this.value||analisisEstado.desde;dibujarAnalisis()"></label>
       <label>Hasta <input type="month" value="${esc(analisisEstado.hasta)}" onchange="analisisEstado.hasta=this.value||analisisEstado.hasta;dibujarAnalisis()"></label>
       <button class="btn btn-primary btn-sm" type="button" onclick="abrirPdfAnalisis('${id}')">Generar PDF para el cliente</button>
+      <button class="btn btn-primary btn-sm" type="button" onclick="abrirResumenAnalisis('${id}')">Resumen ejecutivo</button>
       <button class="btn btn-ghost btn-sm" type="button" onclick="abrirManualAnalisis('${id}')">Cargar a mano</button>
       <button class="btn btn-ghost btn-sm" type="button" onclick="abrirConfigAnalisis('${id}')">Configurar</button>
       <button id="an-refrescar" class="btn btn-ghost btn-sm" type="button" onclick="refrescarAnalisis('${esc(c.cardId)}')">Actualizar ahora</button>
@@ -286,7 +295,8 @@ function svgBarras(titulo, sub, meses, series) {
 // ── Diálogos ──
 function anDialogo(html) {
   let d = $('an-dialog');
-  if (!d) { d = document.createElement('dialog'); d.id = 'an-dialog'; d.className = 'an-dialog'; document.body.appendChild(d); }
+  if (!d) { d = document.createElement('dialog'); d.id = 'an-dialog'; document.body.appendChild(d); }
+  d.className = 'an-dialog';
   d.innerHTML = html;
   if (!d.open) d.showModal();
   return d;
@@ -413,6 +423,99 @@ async function descargarPdfAnalisis(ev, id) {
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     cerrarAnDialogo();
   } catch (err) { toast(err.message, 'error'); boton.disabled = false; boton.textContent = 'Descargar PDF'; }
+}
+
+// ── Resumen ejecutivo ──
+// Los números salen solos del tablero; los textos se cargan acá, una vez por cliente, y quedan guardados.
+// Cada renglón de las listas es "Título: texto"; en la cronología, "fecha | título | texto".
+const AN_RESUMEN = [
+  ['partida', 'Punto de partida', 'Cómo era antes: un renglón por problema.', 'Consultas sin horario: los clientes escriben a cualquier hora y la respuesta llegaba cuando alguien podía atender.'],
+  ['entregado', 'Qué se entregó', 'Las piezas que se construyeron.', 'Asistente de WhatsApp: atiende las 24 horas, identifica al cliente y toma el pedido.'],
+  ['funciona', 'Cómo funciona', 'Los pasos de punta a punta, en orden (textos cortos).', 'Escribe y se identifica: da su DNI y el asistente lo reconoce.'],
+  ['cronologia', 'Cronología', 'Un renglón por hito: fecha | título | texto.', 'Junio | Arranque | Sistema, panel e informes.'],
+  ['mejoras', 'Mejoras recientes', 'Lo último que se mejoró.', 'Pago en un toque: el cliente ya verificado paga con un solo botón.'],
+  ['proximos', 'Próximos pasos', 'Lo que se propone hacer, para definir con el cliente.', 'Política de estadía: sumar el texto legal al asistente y a la web.'],
+];
+function anItemsATexto(clave, items) {
+  return (items || []).map(it => (clave === 'cronologia' ? [it.fecha, it.titulo, it.texto].join(' | ') : (it.titulo && it.texto ? `${it.titulo}: ${it.texto}` : it.titulo || it.texto))).join('\n');
+}
+function anTextoAItems(clave, texto) {
+  return texto.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    if (clave === 'cronologia') { const [fecha = '', titulo = '', ...resto] = l.split('|').map(x => x.trim()); return { fecha, titulo, texto: resto.join(' | ') }; }
+    const i = l.indexOf(':');
+    return i > 0 ? { titulo: l.slice(0, i).trim(), texto: l.slice(i + 1).trim() } : { titulo: l, texto: '' };
+  });
+}
+function abrirResumenAnalisis(id) {
+  const c = anCliente(id);
+  const r = c.resumen || {};
+  const v = x => esc(x || '');
+  const d = anDialogo(`<form onsubmit="guardarResumenAnalisis(event,'${encodeURIComponent(c.cardId)}')">
+    <h3>Resumen ejecutivo · ${esc(c.nombre)}</h3>
+    <p class="an-ayuda">Los números (tarjetas y gráficos) salen solos del tablero; si una métrica no tiene datos, no aparece. Los textos se cargan acá y quedan guardados para la próxima. Una sección vacía no genera página. No pongas datos personales de clientes finales.</p>
+    <div class="an-fila">
+      <label>Desde (vacío = desde el primer mes con números)<input type="month" name="desde"></label>
+      <label>Hasta<input type="month" name="hasta" value="${esc(anMesHoy())}"></label>
+    </div>
+    <details open><summary>Portada y cierre</summary>
+      <label>Título de la portada (vacío = nombre del proyecto)<input name="portada_titulo" maxlength="90" value="${v(r.portada?.titulo)}" placeholder="Ej.: Sistema de reservas del Hospedaje"></label>
+      <label>Subtítulo<input name="portada_subtitulo" maxlength="120" value="${v(r.portada?.subtitulo)}" placeholder="Ej.: nombre completo del cliente"></label>
+      <div class="an-fila">
+        <label>Título de "En una mirada" (opcional)<input name="mirada_titulo" maxlength="80" value="${v(r.mirada?.titulo)}"></label>
+        <label>Bajada de "En una mirada" (opcional)<input name="mirada_bajada" maxlength="200" value="${v(r.mirada?.bajada)}"></label>
+      </div>
+      <label>Título del cierre<input name="cierre_titulo" maxlength="80" value="${v(r.cierre?.titulo)}" placeholder="Seguimos trabajando con ustedes"></label>
+      <label>Texto del cierre<textarea name="cierre_texto" rows="2" maxlength="300">${v(r.cierre?.texto)}</textarea></label>
+    </details>
+    ${AN_RESUMEN.map(([k, nombre, ayuda, ejemplo]) => `<details ${r[k]?.items?.length ? 'open' : ''}><summary>${esc(nombre)}${r[k]?.items?.length ? ` · ${r[k].items.length}` : ''}</summary>
+      <div class="an-fila">
+        <label>Título de la página (opcional)<input name="${k}_titulo" maxlength="80" value="${v(r[k]?.titulo)}"></label>
+        <label>Bajada (opcional)<input name="${k}_bajada" maxlength="200" value="${v(r[k]?.bajada)}"></label>
+      </div>
+      <label>${esc(ayuda)} Hasta 6 renglones.<textarea name="${k}_items" rows="5" placeholder="${esc(ejemplo)}">${v(anItemsATexto(k, r[k]?.items))}</textarea></label>
+      ${k === 'cronologia' ? `<label>Nota de trabajo continuo (opcional)<input name="cronologia_nota" maxlength="220" value="${v(r.cronologia?.nota)}"></label>` : ''}
+    </details>`).join('')}
+    <div class="an-pie">
+      <button type="button" class="btn btn-ghost" onclick="cerrarAnDialogo()">Cancelar</button>
+      <button type="submit" class="btn btn-ghost" value="guardar">Guardar textos</button>
+      <button type="submit" class="btn btn-primary" value="pdf">Guardar y descargar PDF</button>
+    </div>
+  </form>`);
+  d.classList.add('an-ancho');
+}
+async function guardarResumenAnalisis(ev, id) {
+  ev.preventDefault();
+  const f = ev.target, accion = ev.submitter?.value || 'pdf';
+  const botones = [...f.querySelectorAll('[type=submit]')];
+  const cuerpo = {
+    portada: { titulo: f.portada_titulo.value, subtitulo: f.portada_subtitulo.value },
+    mirada: { titulo: f.mirada_titulo.value, bajada: f.mirada_bajada.value },
+    cierre: { titulo: f.cierre_titulo.value, texto: f.cierre_texto.value },
+  };
+  for (const [k] of AN_RESUMEN) {
+    cuerpo[k] = { titulo: f[k + '_titulo'].value, bajada: f[k + '_bajada'].value, items: anTextoAItems(k, f[k + '_items'].value) };
+    if (k === 'cronologia') cuerpo[k].nota = f.cronologia_nota.value;
+  }
+  if (f.desde.value && f.hasta.value && f.hasta.value < f.desde.value) { toast('El mes final tiene que ser posterior al inicial.', 'error'); return; }
+  botones.forEach(b => { b.disabled = true; });
+  try {
+    const r = await api('/api/analisis/' + id + '/resumen', { method: 'PUT', body: JSON.stringify(cuerpo) });
+    const c = analisisData.clientes.find(x => x.cardId === decodeURIComponent(id));
+    if (c) c.resumen = r.contenido;
+    if (accion === 'pdf') {
+      const q = new URLSearchParams({ hasta: f.hasta.value });
+      if (f.desde.value) q.set('desde', f.desde.value);
+      const res = await fetch('/api/analisis/' + id + '/resumen?' + q, { credentials: 'include' });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'No se pudo generar el resumen.');
+      const blob = await res.blob();
+      const nombre = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || 'resumen-ejecutivo.pdf';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    }
+    cerrarAnDialogo();
+    toast(accion === 'pdf' ? 'Textos guardados. Resumen descargado.' : 'Textos guardados.');
+  } catch (err) { toast(err.message, 'error'); botones.forEach(b => { b.disabled = false; }); }
 }
 
 // ── Chat de preguntas (n8n + DeepSeek) ──

@@ -151,3 +151,64 @@ test('el chat le pasa los datos a n8n con la clave y traduce la falta de saldo',
     delete process.env.ANALISIS_N8N_URL; delete process.env.ANALISIS_N8N_CLAVE;
   }
 });
+
+// ── Resumen ejecutivo ──
+const { construirResumen, resumenIndicadores } = require('../analisis-resumen-pdf');
+const textoLargo = n => 'palabra '.repeat(Math.ceil(n / 8)).slice(0, n).trim();
+
+test('validarResumen: limpia, recorta renglones vacíos y avisa los largos', () => {
+  const ok = analisis.validarResumen({
+    portada: { titulo: '  Sistema de turnos ', subtitulo: '' },
+    partida: { items: [{ titulo: 'Antes', texto: 'Todo a mano' }, { titulo: '', texto: '' }] },
+    cronologia: { items: [{ fecha: 'Junio', titulo: 'Arranque', texto: 'Primer día' }], nota: 'Mejoras continuas' },
+  });
+  assert.equal(ok.portada.titulo, 'Sistema de turnos');
+  assert.equal(ok.partida.items.length, 1);
+  assert.equal(ok.cronologia.items[0].fecha, 'Junio');
+  assert.throws(() => analisis.validarResumen({ partida: { items: [{ titulo: 'x', texto: textoLargo(400) }] } }), /Punto de partida, renglón 1/);
+  assert.throws(() => analisis.validarResumen({ mejoras: { items: Array.from({ length: 7 }, (_, i) => ({ titulo: 'M' + i, texto: 't' })) } }), /6/);
+});
+
+test('resumenIndicadores: no inventa números', () => {
+  const nada = resumenIndicadores({ nombre: 'X', metricas: {} }, meses, '2026-10-20');
+  assert.equal(nada.kpis.length, 0);
+  assert.equal(nada.graficos.length, 0);
+  const u = resumenIndicadores(unimed, meses, '2026-10-20');
+  assert.ok(u.kpis.length >= 3);
+  assert.ok(u.kpis.some(k => k.valor.replace(/\D/g, '') === String(553 + 838 + 876 + 918 + 921)));
+  assert.ok(u.graficos.length >= 2);
+});
+
+const contenidoCompleto = {
+  portada: { titulo: 'Sistema de reservas del Hospedaje', subtitulo: 'Cliente de prueba' },
+  partida: { items: [1, 2, 3, 4, 5, 6].map(i => ({ titulo: 'Problema número ' + i, texto: textoLargo(240) })) },
+  entregado: { items: [1, 2, 3].map(i => ({ titulo: 'Pieza ' + i, texto: textoLargo(240) })) },
+  funciona: { items: [1, 2, 3, 4, 5, 6].map(i => ({ titulo: 'Paso ' + i + ' del circuito', texto: textoLargo(110) })) },
+  cronologia: { items: [1, 2, 3, 4, 5, 6].map(i => ({ fecha: 'Septiembre', titulo: 'Hito ' + i, texto: textoLargo(170) })), nota: textoLargo(220) },
+  mejoras: { items: [1, 2, 3, 4, 5, 6].map(i => ({ titulo: 'Mejora ' + i, texto: textoLargo(240) })) },
+  proximos: { items: [1, 2, 3, 4].map(i => ({ titulo: 'Próximo paso ' + i, texto: textoLargo(260) })) },
+  cierre: { titulo: 'Seguimos con ustedes', texto: textoLargo(300) },
+};
+
+test('construirResumen: con muchos datos y textos al máximo no corta nada', async () => {
+  const r = await construirResumen({ cliente: unimed, desde: '2026-06', hasta: '2026-10', meses, hoy: '2026-10-20', contenido: analisis.validarResumen(contenidoCompleto) });
+  assert.equal(r.buffer.slice(0, 4).toString(), '%PDF');
+  assert.deepEqual(r.recortes, []);
+  assert.ok(r.paginas.includes('portada') && r.paginas.includes('cierre') && r.paginas.includes('cronologia'));
+});
+
+test('construirResumen: solo mensajes del bot y sin textos, sin páginas vacías', async () => {
+  const bot = { nombre: 'Bot de ventas', categoria: 'bots', metricas: { mensajes_bot: { '2026-11': { valor: 812, origen: 'n8n' } }, errores_bot: { '2026-11': { valor: 3, origen: 'n8n' } } } };
+  const r = await construirResumen({ cliente: bot, desde: '2026-11', hasta: '2026-11', meses: ['2026-11'], hoy: '2026-11-16', contenido: {} });
+  assert.deepEqual(r.recortes, []);
+  assert.ok(!r.paginas.includes('partida') && !r.paginas.includes('proximos'));
+  assert.ok(r.paginas.includes('portada') && r.paginas.includes('cierre'));
+});
+
+test('construirResumen: cliente sin números con carga manual de textos', async () => {
+  const manual = { nombre: 'Servicio sin datos', categoria: null, metricas: {} };
+  const r = await construirResumen({ cliente: manual, desde: '2026-11', hasta: '2026-11', meses: ['2026-11'], hoy: '2026-11-16', contenido: analisis.validarResumen({ entregado: contenidoCompleto.entregado }) });
+  assert.deepEqual(r.recortes, []);
+  assert.ok(!r.paginas.includes('mirada'));
+  assert.ok(r.paginas.includes('entregado'));
+});

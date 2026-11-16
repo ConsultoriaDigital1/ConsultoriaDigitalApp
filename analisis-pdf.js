@@ -55,7 +55,7 @@ function armarIndicadores(cliente, meses) {
     if (share != null) kpis.push({ valor: share + ' %', texto: `de los turnos de ${mesLargo(meses[ultimo])} los dio el bot` });
   }
   if (tiene(msj) && kpis.length < 4) kpis.push({ valor: num(total(msj)), texto: 'mensajes atendidos por el bot' });
-  for (const k of ['ventas', 'leads', 'cobros', 'usuarios', 'visitas']) {
+  for (const k of ['reservas', 'noches', 'ventas', 'leads', 'cobros', 'usuarios', 'visitas']) {
     const v = s(k);
     if (tiene(v) && kpis.length < 4) kpis.push({ valor: num(total(v)), texto: (k === 'usuarios' ? 'usuarios activos (suma mensual)' : require('./analisis').METRICAS[k].corto) });
   }
@@ -89,7 +89,7 @@ function armarIndicadores(cliente, meses) {
   if (tiene(rec) && graficos.length < 4) {
     graficos.push({ eyebrow: 'Recordatorios y asistencias confirmadas por mes', titulo: `${num(total(asis))} asistencias confirmadas por WhatsApp`, series: [{ label: 'Asistencias confirmadas', color: C.barraFuerte, valores: asis }, { label: 'Sin confirmar', color: C.barraSuave, valores: rec.map((r, i) => (r == null ? null : Math.max(0, r - (asis[i] || 0)))) }] });
   }
-  for (const k of ['ventas', 'leads', 'cobros', 'usuarios', 'visitas']) {
+  for (const k of ['reservas', 'noches', 'ventas', 'leads', 'cobros', 'usuarios', 'visitas']) {
     const v = s(k);
     if (tiene(v) && graficos.length < 4) graficos.push({ eyebrow: require('./analisis').METRICAS[k].label + ' por mes', titulo: `${num(total(v))} ${require('./analisis').METRICAS[k].corto}`, series: [{ label: require('./analisis').METRICAS[k].label, color: C.barraFuerte, valores: v }] });
   }

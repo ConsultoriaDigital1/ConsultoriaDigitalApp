@@ -37,6 +37,10 @@ const METRICAS = {
   cobros: { label: 'Comprobantes procesados', corto: 'comprobantes procesados' },
   usuarios: { label: 'Usuarios activos', corto: 'usuarios activos' },
   visitas: { label: 'Visitas', corto: 'visitas' },
+  reservas: { label: 'Reservas confirmadas', corto: 'reservas confirmadas' },
+  reservas_bot: { label: 'Reservas sin intervención', corto: 'reservas tomadas por el bot o la web, sin una persona' },
+  noches: { label: 'Noches de habitación ocupadas', corto: 'noches de habitación ocupadas' },
+  cobros_bot: { label: 'Comprobantes validados solos', corto: 'comprobantes que el sistema validó sin intervención' },
 };
 
 // Recetas: consultas a la base de un cliente. Cada consulta devuelve filas
@@ -70,6 +74,34 @@ const RECETAS = {
               count(*) FILTER (WHERE humano AND NOT derivada) AS conv_bot
          FROM s
         WHERE dia >= $1::date
+        GROUP BY 1`,
+    ],
+  },
+  // Las mismas consultas que fuentes.md del resumen ejecutivo de Luz y Fuerza (F2, F4 y F5).
+  'hospedaje-luzyfuerza': {
+    label: 'Hospedaje Luz y Fuerza (base de reservas)',
+    env: 'ANALISIS_DB_LUZYFUERZA',
+    nota: 'Reservas: confirmadas, por mes de carga; sin intervención = WhatsApp y web. Noches: una por reserva y por día, hasta hoy. Comprobantes: transferencias validadas; "solos" = validadas por el sistema.',
+    consultas: [
+      `SELECT to_char(creada_en AT TIME ZONE '${ZONA}', 'YYYY-MM') AS mes,
+              count(*) AS reservas,
+              count(*) FILTER (WHERE canal IN ('whatsapp', 'web')) AS reservas_bot
+         FROM reservas
+        WHERE estado = 'confirmada' AND creada_en >= ($1::date::timestamp AT TIME ZONE '${ZONA}')
+        GROUP BY 1`,
+      `WITH d AS (
+         SELECT generate_series(check_in, check_out - 1, interval '1 day')::date AS dia
+           FROM reservas
+          WHERE estado = 'confirmada' AND check_out > $1::date)
+       SELECT to_char(dia, 'YYYY-MM') AS mes, count(*) AS noches
+         FROM d
+        WHERE dia >= $1::date AND dia <= (now() AT TIME ZONE '${ZONA}')::date
+        GROUP BY 1`,
+      `SELECT to_char(validado_en AT TIME ZONE '${ZONA}', 'YYYY-MM') AS mes,
+              count(*) AS cobros,
+              count(*) FILTER (WHERE validado_por IN ('Bot (verificacion automatica)', 'Bot (comprobante asociado por DNI)')) AS cobros_bot
+         FROM pagos
+        WHERE metodo = 'cbu' AND estado = 'validado' AND validado_en >= ($1::date::timestamp AT TIME ZONE '${ZONA}')
         GROUP BY 1`,
     ],
   },
@@ -110,6 +142,12 @@ CREATE TABLE IF NOT EXISTS analisis_estado (
   detalle TEXT NOT NULL DEFAULT '',
   revisado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (card_id, fuente)
+);
+CREATE TABLE IF NOT EXISTS analisis_resumen (
+  card_id TEXT PRIMARY KEY REFERENCES cards(id) ON DELETE CASCADE,
+  contenido JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );`;
 
 const MES_RE = /^(20\d{2})-(0[1-9]|1[0-2])$/;
@@ -171,6 +209,49 @@ function validarManual(input) {
     valores[k] = Math.round(n);
   }
   return { mes: input.mes, valores };
+}
+
+// Textos del resumen ejecutivo, cargados a mano por cliente. Todo opcional: una sección
+// vacía no genera página. Los topes de largo son los que entran en la página sin cortarse.
+const RESUMEN_SECCIONES = {
+  partida: { items: 6, titulo: 60, texto: 240 },
+  entregado: { items: 6, titulo: 60, texto: 240 },
+  funciona: { items: 6, titulo: 40, texto: 110 },
+  cronologia: { items: 6, titulo: 40, texto: 170, fecha: 20 },
+  mejoras: { items: 6, titulo: 60, texto: 240 },
+  proximos: { items: 6, titulo: 70, texto: 260 },
+};
+const RESUMEN_NOMBRES = { partida: 'Punto de partida', entregado: 'Qué se entregó', funciona: 'Cómo funciona', cronologia: 'Cronología', mejoras: 'Mejoras recientes', proximos: 'Próximos pasos' };
+
+function validarResumen(input) {
+  const txt = (v, max, donde) => {
+    const s = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+    if (s.length > max) fail(`${donde}: pasa de ${max} caracteres (tiene ${s.length}).`);
+    return s;
+  };
+  const out = {};
+  const portada = { titulo: txt(input.portada?.titulo, 90, 'Título de la portada'), subtitulo: txt(input.portada?.subtitulo, 120, 'Subtítulo de la portada') };
+  if (portada.titulo || portada.subtitulo) out.portada = portada;
+  const mirada = { titulo: txt(input.mirada?.titulo, 80, 'Título de "En una mirada"'), bajada: txt(input.mirada?.bajada, 200, 'Bajada de "En una mirada"') };
+  if (mirada.titulo || mirada.bajada) out.mirada = mirada;
+  for (const [clave, lim] of Object.entries(RESUMEN_SECCIONES)) {
+    const s = input[clave];
+    if (!s || typeof s !== 'object') continue;
+    const nombre = RESUMEN_NOMBRES[clave];
+    const items = Array.isArray(s.items) ? s.items : [];
+    if (items.length > lim.items) fail(`${nombre}: son ${items.length} renglones y entran ${lim.items}.`);
+    const limpios = items.map((it, i) => {
+      const r = { titulo: txt(it?.titulo, lim.titulo, `${nombre}, renglón ${i + 1}, título`), texto: txt(it?.texto, lim.texto, `${nombre}, renglón ${i + 1}, texto`) };
+      if (lim.fecha) r.fecha = txt(it?.fecha, lim.fecha, `${nombre}, renglón ${i + 1}, fecha`);
+      return r;
+    }).filter(r => r.titulo || r.texto);
+    const sec = { titulo: txt(s.titulo, 80, `${nombre}, título de la página`), bajada: txt(s.bajada, 200, `${nombre}, bajada`), items: limpios };
+    if (clave === 'cronologia') sec.nota = txt(s.nota, 220, 'Cronología, nota de trabajo continuo');
+    if (limpios.length) out[clave] = sec;
+  }
+  const cierre = { titulo: txt(input.cierre?.titulo, 80, 'Título del cierre'), texto: txt(input.cierre?.texto, 300, 'Texto del cierre') };
+  if (cierre.titulo || cierre.texto) out.cierre = cierre;
+  return out;
 }
 
 // ── Lectura de n8n ──
@@ -398,13 +479,15 @@ function register(app, pool, requireAdmin, opciones = {}) {
   }
 
   async function leerTodo() {
-    const [cards, cfgs, mensual, diario, estado] = await Promise.all([
+    const [cards, cfgs, mensual, diario, estado, resumenes] = await Promise.all([
       pool.query(`SELECT id, nf, rs, equipo, estado FROM cards WHERE deleted_at IS NULL AND equipo <> 'ventas' ORDER BY nf`),
       pool.query('SELECT * FROM analisis_config'),
       pool.query('SELECT card_id, metrica, mes, origen, valor FROM analisis_mensual'),
       pool.query(`SELECT card_id, metrica, to_char(dia, 'YYYY-MM') AS mes, sum(valor) AS valor, max(dia)::text AS ultimo FROM analisis_diario GROUP BY 1, 2, 3`),
       pool.query('SELECT * FROM analisis_estado'),
+      pool.query('SELECT card_id, contenido FROM analisis_resumen'),
     ]);
+    const resumenPor = new Map(resumenes.rows.map(r => [r.card_id, r.contenido || {}]));
     const cfgPor = new Map(cfgs.rows.map(r => [r.card_id, r]));
     const datos = new Map();
     const poner = (card, metrica, mes, valor, origen) => {
@@ -425,6 +508,7 @@ function register(app, pool, requireAdmin, opciones = {}) {
           categoria: cfg.categoria || null, oculto: !!cfg.oculto, fuentes: cfg.fuentes || [],
           descripcion: cfg.descripcion || '', desde: cfg.desde || '',
           estadoFuentes: estadoPor[c.id] || [], metricas: datos.get(c.id) || {},
+          resumen: resumenPor.get(c.id) || {},
         };
       });
     return { clientes, otras: cards.rows.filter(c => !clientes.some(x => x.cardId === c.id)).map(c => ({ cardId: c.id, nombre: c.nf || c.rs || 'Cliente', equipo: c.equipo })) };
@@ -547,6 +631,41 @@ function register(app, pool, requireAdmin, opciones = {}) {
     } catch (err) { next(err); }
   });
 
+  // Resumen ejecutivo: textos por cliente + PDF con los números del tablero.
+  app.put('/api/analisis/:cardId/resumen', requireAdmin, async (req, res, next) => {
+    try {
+      const contenido = validarResumen(req.body || {});
+      const { rows } = await pool.query('SELECT id FROM cards WHERE id = $1 AND deleted_at IS NULL', [req.params.cardId]);
+      if (!rows[0]) fail('Cliente no encontrado.', 404);
+      await pool.query(`INSERT INTO analisis_resumen (card_id, contenido, updated_by, updated_at) VALUES ($1, $2, $3, NOW())
+        ON CONFLICT (card_id) DO UPDATE SET contenido = EXCLUDED.contenido, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
+        [req.params.cardId, JSON.stringify(contenido), req.user.id]);
+      res.json({ ok: true, contenido });
+    } catch (err) { next(err); }
+  });
+
+  app.get('/api/analisis/:cardId/resumen', requireAdmin, async (req, res, next) => {
+    try {
+      const hoy = hoyLocal();
+      const { clientes } = await leerTodo();
+      const cliente = clientes.find(c => c.cardId === req.params.cardId);
+      if (!cliente) fail('Cliente no encontrado.', 404);
+      const hasta = MES_RE.test(req.query.hasta || '') ? req.query.hasta : hoy.slice(0, 7);
+      // Por defecto, desde el primer mes con números (o el "contar desde" del cliente), con tope de 12 meses.
+      const primero = Object.values(cliente.metricas).flatMap(m => Object.keys(m)).sort()[0];
+      const desde = MES_RE.test(req.query.desde || '') ? req.query.desde
+        : [cliente.desde, primero, sumarMes(hasta, -11)].filter(Boolean).sort().pop();
+      if (hasta < desde) fail('El mes final tiene que ser posterior al inicial.');
+      const notas = cliente.fuentes.filter(f => f.tipo === 'receta').map(f => RECETAS[f.receta]?.nota).filter(Boolean);
+      const { construirResumen } = require('./analisis-resumen-pdf');
+      const { buffer } = await construirResumen({ cliente, desde, hasta, meses: mesesEntre(desde, hasta), hoy, categorias: CATEGORIAS, notas, contenido: cliente.resumen });
+      const nombre = cliente.nombre.normalize('NFD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'cliente';
+      res.set('Content-Type', 'application/pdf');
+      res.set('Content-Disposition', `attachment; filename="resumen-ejecutivo-${nombre}-${hoy}.pdf"`);
+      res.send(buffer);
+    } catch (err) { next(err); }
+  });
+
   if (opciones.automatico !== false) {
     const minutos = Math.max(2, Number(process.env.ANALISIS_REFRESCO_MIN) || 10);
     setTimeout(() => refrescarTodo().catch(err => console.error('[analisis]', err.message)), 30000).unref();
@@ -556,4 +675,4 @@ function register(app, pool, requireAdmin, opciones = {}) {
   return { refrescarTodo, leerTodo };
 }
 
-module.exports = { schema, register, validarConfig, validarManual, mesesEntre, sumarMes, textoParaPreguntas, CATEGORIAS, METRICAS, RECETAS, contarEjecuciones };
+module.exports = { schema, register, validarConfig, validarManual, validarResumen, RESUMEN_SECCIONES, mesesEntre, sumarMes, textoParaPreguntas, CATEGORIAS, METRICAS, RECETAS, contarEjecuciones };
