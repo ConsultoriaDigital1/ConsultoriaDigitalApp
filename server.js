@@ -12,6 +12,7 @@ const { buildInvoicePdf } = require('./invoice-pdf');
 const workspace = require('./workspace');
 const cardAudit = require('./card-audit');
 const analisis = require('./analisis');
+const mcp = require('./mcp');
 
 const app = express();
 const pool = new Pool({
@@ -178,6 +179,7 @@ async function ensureDatabaseMigrations() {
   `);
   await pool.query(cardAudit.schema);
   await pool.query(analisis.schema);
+  await pool.query(mcp.schema);
 }
 
 app.disable('x-powered-by');
@@ -1255,6 +1257,7 @@ app.post('/api/auth/logout', (_req, res) => {
 workspace.register(app, pool, requireAuth, canAccessTeam);
 cardAudit.register(app, pool, requireAuth);
 analisis.register(app, pool, requireAdmin);
+mcp.register(app, pool, { signSession, cookieName: COOKIE_NAME, port: PORT });
 
 app.get('/api/bootstrap', requireAuth, async (req, res, next) => {
   try {

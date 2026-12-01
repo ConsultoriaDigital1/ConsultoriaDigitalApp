@@ -137,3 +137,23 @@ La trazabilidad de reportes usa el recurso `estadisticas` en `card_audit_log` y
 registra creación, edición y eliminación con cambios por campo y usuario.
 El servidor instala el trigger `statistics_audit_trigger` al reiniciar;
 no se reconstruyen cambios anteriores a su activación.
+
+## Servidor MCP (Claude conectado al sistema)
+
+`mcp.js` publica `https://app.consultoriadigital.io/mcp` para que una persona del equipo
+conecte su Claude (claude.ai, app de escritorio o celular) y consulte o modifique el sistema
+**con sus propios permisos**. Cada herramienta pasa por la API de la app firmada como esa
+persona: mismos equipos visibles, misma trazabilidad y los cambios se ven en vivo.
+
+Conectar: en Claude, Configuración → Conectores → Agregar conector personalizado → la URL de
+arriba. Claude abre una página de la app; se entra con el usuario y la contraseña de siempre.
+
+- El login es OAuth propio (registro dinámico, PKCE S256). Solo acepta volver a claude.ai,
+  claude.com o localhost. Las llaves se guardan con hash en `mcp_oauth_*` (se crean al
+  arrancar); duran 1 hora y se renuevan solas 30 días.
+- Desconectar a alguien: `UPDATE mcp_oauth_tokens SET revocado = TRUE WHERE user_id = '...'`.
+- Afuera a propósito: facturar en ARCA, avisos de cobranza y WhatsApp a clientes, borrados
+  definitivos, usuarios y contraseñas, ver credenciales guardadas, apagar el bot y Google Calendar.
+- Validación: con la app en local, `node scripts/mcp.e2e.js http://localhost:3000`.
+  En la laptop de Martín algo intercepta los pedidos locales a `/mcp`; fuera de producción el
+  mismo servidor se monta también en `/mcp-local`, que es el que usa la prueba.
