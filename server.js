@@ -167,6 +167,9 @@ async function ensureDatabaseMigrations() {
   // Descripcion por defecto que se envia como detalle del comprobante (factura ARCA)
   await pool.query("ALTER TABLE clients ADD COLUMN IF NOT EXISTS descripcion_comprobante TEXT NOT NULL DEFAULT ''");
   await pool.query("ALTER TABLE clients ADD COLUMN IF NOT EXISTS arca_emisor TEXT NOT NULL DEFAULT 'default'");
+  // Condición frente al IVA del receptor (códigos de ARCA, RG 5616): 1 RI, 4 exento,
+  // 5 consumidor final, 6 monotributo. 0 = sin definir.
+  await pool.query("ALTER TABLE clients ADD COLUMN IF NOT EXISTS condicion_iva INTEGER NOT NULL DEFAULT 0");
   await pool.query("ALTER TABLE clients ADD COLUMN IF NOT EXISTS pais TEXT NOT NULL DEFAULT 'AR'");
   await pool.query("CREATE INDEX IF NOT EXISTS idx_clients_pais ON clients(pais)");
   await pool.query("ALTER TABLE invoices ADD COLUMN IF NOT EXISTS arca_emisor TEXT NOT NULL DEFAULT 'default'");
@@ -681,6 +684,7 @@ function clientDTO(row, balance = null) {
     destinatario: row.destinatario || '',
     descripcionComprobante: row.descripcion_comprobante || '',
     arcaEmisor: arcaAccountId(row.arca_emisor),
+    condicionIva: cleanCondicionIva(row.condicion_iva),
     pais: row.pais === 'PY' ? 'PY' : 'AR',
     descripcion: row.descripcion || '',
     cardId: row.card_id || null,
@@ -1696,8 +1700,8 @@ app.post('/api/admin/clients', requireAdmin, async (req, res, next) => {
          tel_admin, tel_dueno, mail1, mail2, vence,
          estado_cliente, mensualidad, dia_vencimiento, metodo_envio, destinatario,
          descripcion_comprobante, arca_emisor, descripcion, pais,
-         creado_por, creado_en
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+         creado_por, creado_en, condicion_iva
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
        RETURNING *`,
       [
         id,
@@ -1721,6 +1725,7 @@ app.post('/api/admin/clients', requireAdmin, async (req, res, next) => {
         pais,
         req.user.id,
         creadoEn,
+        cleanCondicionIva(b.condicionIva),
       ]
     );
     res.status(201).json({ client: clientDTO(rows[0], { saldo: 0 }) });
@@ -1757,6 +1762,7 @@ app.patch('/api/admin/clients/:id', requireAdmin, async (req, res, next) => {
          arca_emisor     = $17,
          descripcion     = $18,
          pais            = $19,
+         condicion_iva   = $20,
          updated_at      = NOW()
        WHERE id = $1
        RETURNING *`,
@@ -1780,6 +1786,7 @@ app.patch('/api/admin/clients/:id', requireAdmin, async (req, res, next) => {
         arcaAccountId(b.arcaEmisor || existing.arca_emisor),
         String(b.descripcion || '').trim(),
         pais,
+        b.condicionIva !== undefined ? cleanCondicionIva(b.condicionIva) : cleanCondicionIva(existing.condicion_iva),
       ]
     );
     const balances = await clientBalances();
@@ -3298,6 +3305,31 @@ async function finalizarFactura(invoiceId, inv, opts) {
   return invoiceDTO(rows[0]);
 }
 
+// Condición frente al IVA del receptor (códigos de ARCA). 0 = sin definir.
+const CONDICIONES_IVA = [1, 4, 5, 6];
+function cleanCondicionIva(v) {
+  const n = Number(v);
+  return CONDICIONES_IVA.includes(n) ? n : 0;
+}
+
+// Desde la actualización de ARCA (RG 5616, vigente desde el 1/12) la condición de
+// IVA del receptor tiene que corresponder a la clase de comprobante (error 10243).
+// Según FEParamGetCondicionIvaReceptor: a un monotributista ahora se le hace A.
+const CONDIVA_POR_CLASE = {
+  1: [1, 6, 13, 16],          // Factura A: RI, monotributo, monotributo social, monotr. trabajador independiente promovido
+  6: [4, 5, 7, 8, 9, 10, 15], // Factura B: exento, consumidor final, no categorizado, prov./cliente del exterior, liberado, IVA no alcanzado
+};
+const NOMBRE_CONDIVA = { 1: 'Responsable inscripto', 4: 'IVA exento', 5: 'Consumidor final', 6: 'Monotributista' };
+function errorCondIva(cbteTipo, condIva) {
+  const validas = CONDIVA_POR_CLASE[Number(cbteTipo)];
+  if (!validas) return null; // Factura C / sin ARCA: acepta cualquiera
+  if (validas.includes(Number(condIva))) return null;
+  const nombre = NOMBRE_CONDIVA[condIva] || `condición ${condIva}`;
+  const letra = Number(cbteTipo) === 1 ? 'A' : 'B';
+  const otra = Number(cbteTipo) === 1 ? 'B' : 'A';
+  return `A un receptor ${nombre} no se le puede hacer Factura ${letra}: corresponde Factura ${otra}.`;
+}
+
 // Deja constancia del fallo en el borrador para poder reintentarlo después.
 async function marcarErrorFactura(invoiceId, err) {
   await pool.query(
@@ -3413,6 +3445,10 @@ app.post('/api/admin/cobranzas/:clientId/invoice', requireAdmin, async (req, res
     if (!Number.isFinite(impTotal) || impTotal <= 0) {
       return res.status(400).json({ error: 'Importe inválido.' });
     }
+    if (!sinArca) {
+      const errCond = errorCondIva(b.cbteTipo, b.condIvaReceptor);
+      if (errCond) return res.status(400).json({ error: errCond });
+    }
     const detalleFactura = (items.length
       ? items.map((it) => it.detalle).join(' + ')
       : String(b.detalle || '').trim()).slice(0, 500);
@@ -3497,6 +3533,14 @@ app.post('/api/admin/cobranzas/:clientId/invoice', requireAdmin, async (req, res
       }
     }
 
+    // La primera factura aceptada por ARCA deja anotada la condición de IVA del
+    // cliente si todavía no la tenía, para no tener que elegirla cada vez.
+    if (!sinArca && cleanCondicionIva(payload.condIvaReceptor)) {
+      await pool.query(
+        'UPDATE clients SET condicion_iva = $2 WHERE id = $1 AND condicion_iva = 0',
+        [client.id, cleanCondicionIva(payload.condIvaReceptor)]
+      );
+    }
     const webhook = await avisarFacturaEmitida(client, invoiceOut);
     res.status(201).json({ invoice: invoiceOut, webhook });
   } catch (err) { next(err); }
@@ -3557,6 +3601,8 @@ app.post('/api/admin/cobranzas/invoices/:id/retry', requireAdmin, async (req, re
       items,
       detalle,
     };
+    const errCond = errorCondIva(payload.cbteTipo, payload.condIvaReceptor);
+    if (errCond) return res.status(400).json({ error: errCond });
     await pool.query(
       'UPDATE invoices SET payload = $2, items = $3, imp_total = $4, detalle = $5, doc_tipo = $6, doc_nro = $7 WHERE id = $1',
       [row.id, JSON.stringify(payload), JSON.stringify(items), impTotal, detalle, payload.docTipo, payload.docNro]

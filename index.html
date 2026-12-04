@@ -10368,12 +10368,24 @@
             <input id="nc-cuit" class="form-input" type="text" placeholder="30-12345678-9" maxlength="13" />
           </div>
         </div>
-        <div class="form-group" id="nc-arca-group">
-          <label class="form-label">Cuenta emisora de ARCA</label>
-          <select id="nc-arca-emisor" class="form-select">
-            <option value="default">Consultoría Digital / Gonzalo Romero</option>
-            <option value="comydes">COMYDES</option>
-          </select>
+        <div class="form-row" id="nc-arca-group">
+          <div class="form-group">
+            <label class="form-label">Cuenta emisora de ARCA</label>
+            <select id="nc-arca-emisor" class="form-select">
+              <option value="default">Consultoría Digital / Gonzalo Romero</option>
+              <option value="comydes">COMYDES</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Condición frente al IVA</label>
+            <select id="nc-condicion-iva" class="form-select">
+              <option value="0">Sin definir</option>
+              <option value="1">Responsable inscripto (Factura A)</option>
+              <option value="6">Monotributista (Factura A)</option>
+              <option value="4">IVA exento (Factura B)</option>
+              <option value="5">Consumidor final (Factura B)</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">Dirección</label>
@@ -10492,6 +10504,10 @@
             <div class="cf-row">
               <label id="cv-tax-label">CUIT</label>
               <div class="cf-value" id="cv-cuit">—</div>
+            </div>
+            <div class="cf-row" id="cv-condicion-iva-row">
+              <label>Condición frente al IVA</label>
+              <div class="cf-value" id="cv-condicion-iva">—</div>
             </div>
             <div class="cf-row" style="grid-column:1/-1">
               <label>Dirección</label>
@@ -11606,8 +11622,8 @@
         </div>
         <label style="display:grid;gap:0.25rem;font-size:0.8rem">Tipo de comprobante
           <select id="cob-tipo" class="clients-search-inp" style="width:100%" onchange="onCobTipoChange()">
-            <option value="6" ${arcaOk ? 'selected' : ''} ${arcaOk ? '' : 'disabled'}>Factura B (consumidor final / monotributo / exento)</option>
-            <option value="1" ${arcaOk ? '' : 'disabled'}>Factura A (responsable inscripto)</option>
+            <option value="6" ${arcaOk ? 'selected' : ''} ${arcaOk ? '' : 'disabled'}>Factura B (exento / consumidor final)</option>
+            <option value="1" ${arcaOk ? '' : 'disabled'}>Factura A (responsable inscripto / monotributo)</option>
             <option value="0" ${arcaOk ? '' : 'selected'}>Sin ARCA (comprobante interno, no fiscal)</option>
           </select>
         </label>
@@ -11626,7 +11642,7 @@
             <option value="1">Responsable inscripto</option>
             <option value="6">Monotributista</option>
             <option value="5" selected>Consumidor final</option>
-            <option value="4">Exento</option>
+            <option value="4">IVA exento</option>
           </select>
         </label>
         <button class="btn btn-lime" id="cob-submit" onclick="submitCobranzaInvoice('${c.id}')">${icon('receipt')} Emitir factura</button>
@@ -11634,13 +11650,15 @@
       </div>`, 960);
       // Primer ítem con el detalle/saldo por defecto del cliente.
       addCobItem(c.descripcionComprobante || 'Servicios de consultoría digital', Number(c.saldo || 0));
-      // CUIT presente → preseleccionar RI. Como emisor RI: A si el receptor es RI, B si no.
+      // Se preselecciona la condición cargada en la ficha; si no hay y tiene CUIT, RI.
+      // Como emisor RI: A si el receptor es RI o monotributista, B si es exento o CF.
       const doc = (c.cuit || '').replace(/\D/g, '');
-      if (doc.length === 11 && arcaOk) $('cob-condiva').value = '1';
+      if (c.condicionIva) $('cob-condiva').value = String(c.condicionIva);
+      else if (doc.length === 11 && arcaOk) $('cob-condiva').value = '1';
       const syncTipoComprobante = () => {
         // "Sin ARCA" (0) es una elección manual: no la pisamos por la condición de IVA.
         if (!arcaOk || $('cob-tipo').value === '0') return;
-        $('cob-tipo').value = $('cob-condiva').value === '1' ? '1' : '6';
+        $('cob-tipo').value = String(cbteTipoParaCondIva($('cob-condiva').value));
       };
       $('cob-condiva').addEventListener('change', syncTipoComprobante);
       syncTipoComprobante();
@@ -12262,6 +12280,14 @@
     </tr>`;
     }
 
+    // Condición frente al IVA del receptor (códigos de ARCA). Desde la actualización
+    // de ARCA (RG 5616) tiene que corresponder a la letra: monotributo y RI → A;
+    // exento y consumidor final → B. Si no coincide, ARCA rechaza con el error 10243.
+    const CONDICION_IVA_NOMBRE = { 1: 'Responsable inscripto', 6: 'Monotributista', 4: 'IVA exento', 5: 'Consumidor final' };
+    function cbteTipoParaCondIva(condIva) {
+      return [1, 6].includes(Number(condIva)) ? 1 : 6;
+    }
+
     /* ── Nuevo / Editar cliente (mismo modal, dos modos) ── */
     function syncClientCountryUI(country) {
       const isPy = country === 'PY';
@@ -12282,6 +12308,7 @@
       $('nc-rs').value = c ? (c.razonSocial || '') : '';
       $('nc-cuit').value = c ? (c.cuit || '') : '';
       $('nc-arca-emisor').value = c ? (c.arcaEmisor || 'default') : 'default';
+      $('nc-condicion-iva').value = String(c ? (c.condicionIva || 0) : 0);
       $('nc-direccion').value = c ? (c.direccion || '') : '';
       $('nc-tel-admin').value = c ? (c.telAdmin || '') : '';
       $('nc-tel-dueno').value = c ? (c.telDueno || '') : '';
@@ -12379,6 +12406,7 @@
         razonSocial: $('nc-rs').value.trim(),
         cuit: $('nc-cuit').value.trim(),
         arcaEmisor: $('nc-arca-emisor').value || 'default',
+        condicionIva: Number($('nc-condicion-iva').value) || 0,
         direccion: $('nc-direccion').value.trim(),
         telAdmin: $('nc-tel-admin').value.trim(),
         telDueno: $('nc-tel-dueno').value.trim(),
@@ -12535,6 +12563,9 @@
       };
       fld('cv-nf', c.nombreFantasia);
       fld('cv-cuit', c.cuit);
+      fld('cv-condicion-iva', CONDICION_IVA_NOMBRE[c.condicionIva] || '');
+      const condRow = $('cv-condicion-iva-row');
+      if (condRow) condRow.style.display = (c.pais || 'AR') === 'PY' ? 'none' : '';
       const taxLabel = $('cv-tax-label');
       if (taxLabel) taxLabel.textContent = (c.pais || 'AR') === 'PY' ? 'RUC' : 'CUIT';
       const facturarBtn = $('cv-facturar-btn');
@@ -12745,11 +12776,17 @@
       const arcaOk = Boolean(arcaState?.configured);
       const conCuit = String(c.cuit || '').replace(/\D/g, '').length === 11;
       const sinArcaTxt = 'ARCA no está configurado para este emisor';
+      // Con la condición de IVA cargada en la ficha, sólo queda habilitada la letra que corresponde.
+      const cond = Number(c.condicionIva) || 0;
+      const letraCond = cond ? cbteTipoParaCondIva(cond) : 0;
+      const noCorresponde = (tipo) => (letraCond && letraCond !== tipo
+        ? `El cliente es ${CONDICION_IVA_NOMBRE[cond]}: corresponde Factura ${letraCond === 1 ? 'A' : 'B'}`
+        : '');
       const opts = [
-        { tipo: 1, letra: 'A', titulo: 'Factura A', sub: 'Responsable inscripto',
-          off: !arcaOk ? sinArcaTxt : (!conCuit ? 'El cliente no tiene CUIT cargado' : '') },
-        { tipo: 6, letra: 'B', titulo: 'Factura B', sub: 'Consumidor final / monotributo / exento',
-          off: !arcaOk ? sinArcaTxt : '' },
+        { tipo: 1, letra: 'A', titulo: 'Factura A', sub: cond ? CONDICION_IVA_NOMBRE[cond] : 'Responsable inscripto / monotributo',
+          off: !arcaOk ? sinArcaTxt : (!conCuit ? 'El cliente no tiene CUIT cargado' : noCorresponde(1)) },
+        { tipo: 6, letra: 'B', titulo: 'Factura B', sub: cond ? CONDICION_IVA_NOMBRE[cond] : 'IVA exento / consumidor final',
+          off: !arcaOk ? sinArcaTxt : noCorresponde(6) },
         { tipo: 0, letra: 'X', titulo: 'Comprobante X', sub: 'Sin validez fiscal, no pasa por ARCA', off: '' },
       ];
 
@@ -12804,6 +12841,13 @@
       const docNro = String(c.cuit || '').replace(/\D/g, '');
       const conCuit = docNro.length === 11;
       const sinArca = cbteTipo === 0;
+      // Condición de IVA del receptor: la de la ficha si coincide con la letra elegida.
+      // Si no está cargada: A → responsable inscripto; B → exento si tiene CUIT
+      // (un monotributista ahora lleva A), consumidor final si no.
+      const condFicha = Number(c.condicionIva) || 0;
+      const condIvaSaldo = condFicha && cbteTipoParaCondIva(condFicha) === cbteTipo
+        ? condFicha
+        : (cbteTipo === 1 ? 1 : (conCuit ? 4 : 5));
       // Los ítems del saldo van a la factura si suman el total; si el saldo se editó
       // después, se factura el total en un solo ítem con su descripción.
       const items = (m.items || []).filter((it) => Number(it.importe) > 0);
@@ -12815,7 +12859,7 @@
         ? 'un Recibo X (sin validez fiscal, no pasa por DNIT)'
         : sinArca
         ? 'un Comprobante X (sin validez fiscal)'
-        : `Factura ${cbteTipo === 1 ? 'A' : 'B'}${arcaState?.production ? '' : ' (homologación)'}`;
+        : `Factura ${cbteTipo === 1 ? 'A' : 'B'}${arcaState?.production ? '' : ' (homologación)'} (receptor ${CONDICION_IVA_NOMBRE[condIvaSaldo]})`;
       const detalleTxt = itemsFactura.map((it) => `• ${it.detalle}: ${formatMoney(it.importe)}`).join('\n');
       if (!confirm(`¿Emitir ${tipoTxt} a ${nombre} por ${formatMoney(total)}?\n\n${detalleTxt}`)) return;
 
@@ -12827,8 +12871,7 @@
         concepto: 2,
         docTipo: conCuit || (c.pais === 'PY' && c.cuit) ? 80 : 99,
         docNro: c.pais === 'PY' ? (String(c.cuit || '').trim() || '0') : (conCuit ? docNro : '0'),
-        // A: responsable inscripto. B: monotributista si tiene CUIT, si no consumidor final.
-        condIvaReceptor: cbteTipo === 1 ? 1 : (conCuit ? 6 : 5),
+        condIvaReceptor: condIvaSaldo,
         arcaEmisor: emisor,
         detalle: itemsFactura.map((it) => it.detalle).join(' + ').slice(0, 500),
         registrarMovimiento: true,
