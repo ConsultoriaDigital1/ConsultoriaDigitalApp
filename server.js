@@ -167,6 +167,8 @@ async function ensureDatabaseMigrations() {
   // Descripcion por defecto que se envia como detalle del comprobante (factura ARCA)
   await pool.query("ALTER TABLE clients ADD COLUMN IF NOT EXISTS descripcion_comprobante TEXT NOT NULL DEFAULT ''");
   await pool.query("ALTER TABLE clients ADD COLUMN IF NOT EXISTS arca_emisor TEXT NOT NULL DEFAULT 'default'");
+  // Desde diciembre 2026 se factura con COMYDES: es el emisor de los clientes nuevos.
+  await pool.query("ALTER TABLE clients ALTER COLUMN arca_emisor SET DEFAULT 'comydes'");
   // Condición frente al IVA del receptor (códigos de ARCA, RG 5616): 1 RI, 4 exento,
   // 5 consumidor final, 6 monotributo. 0 = sin definir.
   await pool.query("ALTER TABLE clients ADD COLUMN IF NOT EXISTS condicion_iva INTEGER NOT NULL DEFAULT 0");
@@ -1720,7 +1722,7 @@ app.post('/api/admin/clients', requireAdmin, async (req, res, next) => {
         metodoEnvio,
         String(b.destinatario || '').trim(),
         String(b.descripcionComprobante || '').trim().slice(0, 500),
-        arcaAccountId(b.arcaEmisor),
+        arcaAccountId(b.arcaEmisor || 'comydes'),
         String(b.descripcion || '').trim(),
         pais,
         req.user.id,

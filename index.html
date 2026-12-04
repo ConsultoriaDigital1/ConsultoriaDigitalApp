@@ -10372,8 +10372,8 @@
           <div class="form-group">
             <label class="form-label">Cuenta emisora de ARCA</label>
             <select id="nc-arca-emisor" class="form-select">
-              <option value="default">Consultoría Digital / Gonzalo Romero</option>
               <option value="comydes">COMYDES</option>
+              <option value="default">Consultoría Digital / Gonzalo Romero</option>
             </select>
           </div>
           <div class="form-group">
@@ -11594,8 +11594,8 @@
       <div style="display:grid;gap:0.7rem">
         <label style="display:grid;gap:0.25rem;font-size:0.8rem">Facturar mediante
           <select id="cob-arca-emisor" class="clients-search-inp" style="width:100%" onchange="onCobEmisorChange()">
-            <option value="default" ${(c.arcaEmisor || 'default') === 'default' ? 'selected' : ''}>Consultoría Digital / Gonzalo Romero</option>
             <option value="comydes" ${c.arcaEmisor === 'comydes' ? 'selected' : ''}>COMYDES</option>
+            <option value="default" ${(c.arcaEmisor || 'default') === 'default' ? 'selected' : ''}>Consultoría Digital / Gonzalo Romero</option>
           </select>
           <span id="cob-arca-hint" class="admin-muted" style="font-size:0.75rem"></span>
         </label>
@@ -12307,7 +12307,7 @@
       $('nc-nombre').value = c ? (c.nombreFantasia || '') : '';
       $('nc-rs').value = c ? (c.razonSocial || '') : '';
       $('nc-cuit').value = c ? (c.cuit || '') : '';
-      $('nc-arca-emisor').value = c ? (c.arcaEmisor || 'default') : 'default';
+      $('nc-arca-emisor').value = c ? (c.arcaEmisor || 'default') : 'comydes';
       $('nc-condicion-iva').value = String(c ? (c.condicionIva || 0) : 0);
       $('nc-direccion').value = c ? (c.direccion || '') : '';
       $('nc-tel-admin').value = c ? (c.telAdmin || '') : '';
