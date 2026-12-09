@@ -27,7 +27,12 @@ noteEvents.setMaxListeners(100);
 const PORT = Number(process.env.PORT || 3000);
 const COOKIE_NAME = 'cd_session';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'dev-only-change-me';
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+// Sesion "recordada": dura 90 dias y se renueva sola con el uso, asi nadie queda
+// deslogueado en medio del trabajo. Sin recordar: cookie de sesion del navegador, 12 h.
+const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 90;
+const SESSION_SHORT_TTL_MS = 1000 * 60 * 60 * 12;
+const SESSION_RENEW_AFTER_MS = 1000 * 60 * 60 * 24;
+const SESSION_SHORT_RENEW_AFTER_MS = 1000 * 60 * 30;
 const GOOGLE_CALENDAR_CTZ = process.env.GOOGLE_CALENDAR_CTZ || 'America/Argentina/Buenos_Aires';
 const INLINE_WHATSAPP_MEDIA_MIME_TYPES = {
   image: new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']),
@@ -220,13 +225,15 @@ function parseCookies(header = '') {
   );
 }
 
-function signSession(userId) {
-  const body = Buffer.from(JSON.stringify({ userId, exp: Date.now() + SESSION_TTL_MS })).toString('base64url');
+function signSession(userId, remember = true) {
+  const now = Date.now();
+  const payload = { userId, iat: now, exp: now + (remember ? SESSION_TTL_MS : SESSION_SHORT_TTL_MS), r: remember ? 1 : 0 };
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const sig = crypto.createHmac('sha256', SESSION_SECRET).update(body).digest('base64url');
   return `${body}.${sig}`;
 }
 
-function verifySession(token) {
+function readSession(token) {
   try {
     if (!token || !token.includes('.')) return null;
     const [body, sig] = token.split('.');
@@ -235,21 +242,29 @@ function verifySession(token) {
     const expBuf = Buffer.from(expected);
     if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    return payload.exp > Date.now() ? payload.userId : null;
+    return payload && payload.userId && payload.exp > Date.now() ? payload : null;
   } catch (_err) {
     return null;
   }
 }
 
-function setSessionCookie(res, userId) {
+function verifySession(token) {
+  const payload = readSession(token);
+  return payload ? payload.userId : null;
+}
+
+function setSessionCookie(res, userId, remember = true) {
   const secure = process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production';
-  res.cookie(COOKIE_NAME, signSession(userId), {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure,
-    path: '/',
-    maxAge: SESSION_TTL_MS,
-  });
+  const options = { httpOnly: true, sameSite: 'lax', secure, path: '/' };
+  if (remember) options.maxAge = SESSION_TTL_MS; // sin maxAge = se borra al cerrar el navegador
+  res.cookie(COOKIE_NAME, signSession(userId, remember), options);
+}
+
+// Renovacion deslizante: si la sesion ya tiene un tiempo, se emite una nueva al usarla.
+function renewSessionIfNeeded(res, payload) {
+  const remember = payload.r !== 0; // las sesiones viejas (sin "r") eran de 7 dias: se tratan como recordadas
+  const renewAfter = remember ? SESSION_RENEW_AFTER_MS : SESSION_SHORT_RENEW_AFTER_MS;
+  if (!payload.iat || Date.now() - payload.iat > renewAfter) setSessionCookie(res, payload.userId, remember);
 }
 
 function clearSessionCookie(res) {
@@ -637,9 +652,10 @@ async function applyExternalLeadData(db, cardId, leadData, { phone = '', lidAlia
 async function requireAuth(req, res, next) {
   try {
     const cookies = parseCookies(req.headers.cookie);
-    const userId = verifySession(cookies[COOKIE_NAME]);
-    const user = userId ? await getUserById(userId) : null;
+    const session = readSession(cookies[COOKIE_NAME]);
+    const user = session ? await getUserById(session.userId) : null;
     if (!user) return res.status(401).json({ error: 'Sesion requerida.' });
+    renewSessionIfNeeded(res, session);
     req.user = user;
     next();
   } catch (err) {
@@ -1221,6 +1237,7 @@ app.post('/api/auth/login', async (req, res, next) => {
     }
     const username = cleanUsername(req.body.username);
     const password = String(req.body.password || '');
+    const remember = req.body.remember !== false; // por defecto se mantiene la sesion iniciada
 
     // Bypass local para desarrollo: si las credenciales coinciden con las vars de entorno, busca el usuario admin en la DB
     if (
@@ -1233,7 +1250,7 @@ app.post('/api/auth/login', async (req, res, next) => {
       const { rows: devRows } = await pool.query('SELECT * FROM users WHERE equipo = $1 LIMIT 1', ['admin']);
       const devUser = devRows[0];
       if (devUser) {
-        setSessionCookie(res, devUser.id);
+        setSessionCookie(res, devUser.id, remember);
         return res.json({ user: userDTO(devUser) });
       }
     }
@@ -1247,13 +1264,18 @@ app.post('/api/auth/login', async (req, res, next) => {
       return res.status(401).json({ error: 'Usuario o contrasena incorrectos.' });
     }
     loginAttempts.delete(ip);
-    setSessionCookie(res, user.id);
+    setSessionCookie(res, user.id, remember);
     res.json({ user: userDTO(user) });
   } catch (err) {
     next(err);
   }
 });
 
+
+// Latido del frontend: mantiene viva la sesion y avisa temprano si vencio.
+app.get('/api/auth/ping', requireAuth, (req, res) => {
+  res.json({ ok: true, userId: req.user.id });
+});
 
 app.post('/api/auth/logout', (_req, res) => {
   clearSessionCookie(res);

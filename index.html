@@ -575,6 +575,64 @@
       margin-top: 0.28rem;
     }
 
+    .auth-remember {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.2rem 0 1rem;
+      font-size: 0.78rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auth-remember input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    dialog.reauth-dialog {
+      width: min(400px, calc(100% - 32px));
+      margin: auto;
+      padding: 1.6rem 1.5rem 1.4rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+    }
+
+    dialog.reauth-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(3px);
+    }
+
+    .reauth-dialog h2 {
+      font-family: var(--font-disp);
+      font-size: 1.15rem;
+      color: var(--text-hi);
+      margin-bottom: 0.35rem;
+    }
+
+    .reauth-dialog p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1.1rem;
+    }
+
+    .reauth-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .reauth-actions .btn-primary {
+      flex: 1;
+    }
+
     /* ═══════════════════════════════════════════
    LOGIN / REGISTER
    ═══════════════════════════════════════════ */
@@ -9274,10 +9332,35 @@
             autocomplete="current-password" />
           <div id="li-err" class="form-error" style="display:none"></div>
         </div>
+        <label class="auth-remember" for="li-remember">
+          <input id="li-remember" type="checkbox" checked onchange="saveRememberPref(this.checked)" />
+          Mantener la sesión iniciada en este dispositivo
+        </label>
         <button class="btn btn-primary btn-full" onclick="doLogin()">Ingresar</button>
       </div>
     </div>
   </div>
+
+  <!-- Reingreso sin perder el trabajo cuando la sesión vence -->
+  <dialog id="reauth-dialog" class="reauth-dialog" aria-labelledby="reauth-title" oncancel="event.preventDefault()">
+    <form onsubmit="event.preventDefault();submitReauth()">
+      <h2 id="reauth-title">Tu sesión se venció</h2>
+      <p>Ingresá tu contraseña para seguir. Lo que estabas haciendo queda como está y se guarda apenas vuelvas a entrar.</p>
+      <div class="form-group">
+        <label class="form-label" for="reauth-user">Usuario</label>
+        <input id="reauth-user" class="form-input" type="text" autocomplete="username" readonly />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reauth-pass">Contraseña</label>
+        <input id="reauth-pass" class="form-input" type="password" placeholder="••••••••" autocomplete="current-password" />
+        <div id="reauth-err" class="form-error" style="display:none"></div>
+      </div>
+      <div class="reauth-actions">
+        <button type="button" class="btn btn-ghost" onclick="cancelReauth()">Salir</button>
+        <button type="submit" class="btn btn-primary" id="reauth-submit">Continuar</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- ═══════════════════════════════════════════
      MAIN APP
@@ -10883,12 +10966,109 @@
       calendarsSyncCache[data.calendar.equipo] = !!data.calendar.syncEnabled;
     }
 
-    async function api(path, options = {}) {
-      const res = await fetch(path, {
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-        ...options,
-      });
+    // ── Llamadas al servidor, blindadas ──
+    // · Sin conexión: GET/PUT/DELETE se reintentan solos (POST no, para no duplicar altas).
+    // · Sesión vencida (401): se pide la contraseña en el lugar y el pedido se repite,
+    //   así un guardado (manual o automático) no se pierde.
+    let pendingWrites = 0;
+    let reauthPromise = null;
+    let reauthResolve = null;
+    let reauthReject = null;
+    const API_RETRY_DELAYS_MS = [1000, 3000, 6000];
+
+    async function fetchWithRetry(path, init, retryable) {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await fetch(path, init);
+        } catch (err) {
+          if (!retryable || attempt >= API_RETRY_DELAYS_MS.length || (init.signal && init.signal.aborted)) {
+            const offline = new Error('No hay conexión con el servidor. Revisá internet y probá de nuevo.');
+            offline.network = true;
+            throw offline;
+          }
+          await new Promise(resolve => setTimeout(resolve, API_RETRY_DELAYS_MS[attempt]));
+        }
+      }
+    }
+
+    function rememberPref() {
+      try { return localStorage.getItem('cd-remember') !== '0'; } catch (_err) { return true; }
+    }
+    function saveRememberPref(value) {
+      try { localStorage.setItem('cd-remember', value ? '1' : '0'); } catch (_err) { }
+    }
+
+    function requestReauth() {
+      if (reauthPromise) return reauthPromise;
+      reauthPromise = new Promise((resolve, reject) => { reauthResolve = resolve; reauthReject = reject; });
+      reauthPromise.catch(() => { });
+      const dialog = $('reauth-dialog');
+      $('reauth-user').value = currentUser ? currentUser.username : '';
+      $('reauth-pass').value = '';
+      hideErr('reauth-err');
+      if (!dialog.open) dialog.showModal();
+      setTimeout(() => $('reauth-pass').focus(), 50);
+      return reauthPromise;
+    }
+
+    function finishReauth(ok, error) {
+      const dialog = $('reauth-dialog');
+      if (dialog.open) dialog.close();
+      const resolve = reauthResolve, reject = reauthReject;
+      reauthPromise = reauthResolve = reauthReject = null;
+      if (ok) { if (resolve) resolve(); } else if (reject) reject(error || new Error('Sesión cerrada.'));
+    }
+
+    async function submitReauth() {
+      const btn = $('reauth-submit');
+      const password = $('reauth-pass').value;
+      if (!password) { showErr('reauth-err', 'Ingresá tu contraseña.'); return; }
+      btn.disabled = true;
+      try {
+        const res = await fetchWithRetry('/api/auth/login', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: $('reauth-user').value, password, remember: rememberPref() }),
+        }, false);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { showErr('reauth-err', data.error || 'No se pudo ingresar.'); return; }
+        if (!currentUser || !data.user || data.user.id !== currentUser.id) { location.reload(); return; }
+        finishReauth(true);
+        toast('Sesión recuperada', 'success');
+      } catch (err) {
+        showErr('reauth-err', err.message || 'No se pudo ingresar.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function cancelReauth() {
+      const err = new Error('Sesión cerrada.');
+      err.status = 401;
+      finishReauth(false, err);
+      doLogout();
+    }
+
+    async function api(path, options = {}, afterReauth = false) {
+      const method = String(options.method || 'GET').toUpperCase();
+      const isWrite = method !== 'GET';
+      const isAuthCall = path.startsWith('/api/auth/login') || path.startsWith('/api/auth/logout');
+      if (isWrite) pendingWrites++;
+      let res;
+      try {
+        res = await fetchWithRetry(path, {
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+          ...options,
+        }, method !== 'POST');
+      } finally {
+        if (isWrite) pendingWrites--;
+      }
+      if (res.status === 401 && currentUser && !isAuthCall && !afterReauth) {
+        await requestReauth();
+        return api(path, options, true);
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const err = new Error(data.error || 'Error de servidor.');
@@ -13531,9 +13711,10 @@
       const username = $('li-username').value.trim().toLowerCase();
       const pass = $('li-pass').value;
       try {
+        saveRememberPref($('li-remember').checked);
         await api('/api/auth/login', {
           method: 'POST',
-          body: JSON.stringify({ username, password: pass }),
+          body: JSON.stringify({ username, password: pass, remember: $('li-remember').checked }),
         });
         hideErr('li-err');
         await loadAppData();
@@ -17337,8 +17518,46 @@
     let autosaveTimer = null;
     const AUTOSAVE_DELAY_MS = 1500;
 
+    let autosaveRetry = null; // { id, timer } reintento pendiente de un guardado que falló
+
     function hasPendingModalAutosave() {
-      return !!(autosaveBusy || autosavePending || autosaveTimer);
+      return !!(autosaveBusy || autosavePending || autosaveTimer || autosaveRetry);
+    }
+
+    function clearAutosaveRetry(id) {
+      if (!autosaveRetry || (id && autosaveRetry.id !== id)) return;
+      clearTimeout(autosaveRetry.timer);
+      autosaveRetry = null;
+    }
+
+    async function pushCardSave(id, data) {
+      const saved = await api('/api/cards/' + id, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+      });
+      replaceCard(saved.card);
+      renderBoard();
+    }
+
+    // Si el guardado falla por conexión o por un error del servidor, se reintenta solo
+    // con la misma información (hasta 6 veces, cada vez más espaciado).
+    function scheduleAutosaveRetry(id, data, tries, err) {
+      const retryable = !err.status || err.status >= 500 || err.status === 408 || err.status === 429;
+      if (!retryable || !currentUser) { toast(err.message || 'No se pudo guardar automáticamente', 'error'); return; }
+      if (tries > 6) { toast('No se pudieron guardar los últimos cambios. Revisá la conexión y volvé a editar la tarjeta.', 'error'); return; }
+      if (tries === 1) toast('No se pudo guardar. Se reintenta automáticamente…', 'error');
+      const timer = setTimeout(async () => {
+        if (!autosaveRetry || autosaveRetry.timer !== timer) return;
+        autosaveRetry = null;
+        if (!currentUser) return;
+        try {
+          await pushCardSave(id, data);
+          toast('Cambios guardados', 'success');
+        } catch (retryErr) {
+          scheduleAutosaveRetry(id, data, tries + 1, retryErr);
+        }
+      }, Math.min(30000, 4000 * tries));
+      autosaveRetry = { id, timer };
     }
 
     function autosaveCardIfEnabled(immediate = false) {
@@ -17369,15 +17588,12 @@
       if (!data.nf && !data.rs) return; // no autoguardar sin titulo valido
       if (autosaveBusy) { autosavePending = true; return; }
       autosaveBusy = true;
+      const id = editingId;
+      clearAutosaveRetry(id); // este guardado es más nuevo que cualquier reintento pendiente
       try {
-        const saved = await api('/api/cards/' + editingId, {
-          method: 'PUT',
-          body: JSON.stringify(data),
-        });
-        replaceCard(saved.card);
-        renderBoard();
+        await pushCardSave(id, data);
       } catch (err) {
-        toast(err.message || 'No se pudo guardar automáticamente', 'error');
+        scheduleAutosaveRetry(id, data, 1, err);
       } finally {
         autosaveBusy = false;
         if (autosavePending) { autosavePending = false; runAutosaveCard(); }
@@ -20029,7 +20245,28 @@
       requestAnimationFrame(draw);
     }
 
+    // Latido: renueva la sesión mientras la app está abierta y avisa apenas vence
+    // (al volver a la pestaña después de mucho tiempo), antes de que alguien escriba.
+    function pingSession() {
+      if (!currentUser || reauthPromise) return;
+      api('/api/auth/ping').catch(() => { });
+    }
+    setInterval(() => { if (!document.hidden) pingSession(); }, 10 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushAutosaveCard(); else pingSession();
+    });
+    window.addEventListener('pagehide', () => flushAutosaveCard());
+    window.addEventListener('beforeunload', event => {
+      if (!currentUser) return;
+      flushAutosaveCard();
+      if (pendingWrites > 0 || hasPendingModalAutosave()) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
+
     (async function boot() {
+      $('li-remember').checked = rememberPref();
       initLoginParticles();
       hydrateIcons();
       watchDateTimeFields();
