@@ -5,18 +5,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ConsultoriaDigital</title>
-  <script>
-    (function () {
-      var v = 'v2';
-      try { v = localStorage.getItem('cd-ui') === 'v1' ? 'v1' : 'v2'; } catch (e) { }
-      document.documentElement.dataset.ui = v;
-    })();
-  </script>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap"
     rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" defer></script>
   <style>
@@ -9239,225 +9232,6 @@
     .statistics-client-button:hover { border-color:#579dff; background:var(--surface2); }.statistics-client-button strong { font-size:.95rem; overflow-wrap:anywhere; }.statistics-client-button>span { font-size:.65rem; color:var(--muted); }.statistics-client-button .statistics-client-open { color:#9dc4ff; margin-top:auto; }
     dialog.statistics-client-dialog { padding:24px; }.statistics-client-dialog .audit-head { margin-bottom:24px; }.statistics-period-label { color:var(--muted); font-size:.65rem; margin-bottom:16px; }#statistics-period-error[hidden] { display:none; }
     @media(max-width:600px) { .statistics-client-grid { grid-template-columns:1fr; }dialog.statistics-client-dialog { padding:16px; }.statistics-client-dialog .ws-toolbar .btn { flex:1 1 auto; min-height:44px; } }
-
-    /* ═══════════════════════════════════════════
-   ESTILO DE LA INTERFAZ (v1 clásico / v2 oscuro pro)
-   v2 es el predeterminado. Todo lo de v2 va bajo html[data-ui="v2"],
-   así v1 queda exactamente como estaba.
-   ═══════════════════════════════════════════ */
-    .nav-cmd, .v2-card-list { display: none; }
-    .dd-ui { padding: 0.45rem 0.7rem 0.55rem; }
-    .dd-ui-label { display: block; font-size: 0.62rem; font-weight: 700; color: var(--muted); margin-bottom: 0.35rem; }
-    .dd-ui-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--border); }
-    .dd-ui-opts button { border: 0; border-radius: 7px; padding: 0.4rem 0.3rem; background: transparent; color: var(--muted); font: 600 0.7rem var(--font-body); cursor: pointer; }
-    .dd-ui-opts button:hover { color: var(--text-hi); }
-    .dd-ui-opts button[aria-pressed="true"] { background: var(--surface3); color: var(--text-hi); }
-    html[data-ui="v2"] .dd-ui-opts button[aria-pressed="true"] { background: var(--lime); color: var(--navy); }
-
-    html[data-ui="v2"] {
-      --bg: #0e1116;
-      --bg2: #0a0d11;
-      --surface: #12161c;
-      --surface2: #161b22;
-      --surface3: #1e252e;
-      --border: #222a34;
-      --border2: #2a323d;
-      --text: #c9d3dd;
-      --text-hi: #e6edf3;
-      --muted: #9aa7b5;
-      --font-body: "Inter", "Segoe UI", sans-serif;
-      --font-disp: "Space Grotesk", "Inter", sans-serif;
-      --rail-w: 96px;
-    }
-    html[data-ui="v2"] .btn-primary,
-    html[data-ui="v2"] #clientes-cbar #btn-new-card,
-    html[data-ui="v2"] #btn-new-sale-card { background: var(--lime); color: var(--navy); border-color: var(--lime); }
-    html[data-ui="v2"] .btn-primary:hover,
-    html[data-ui="v2"] #clientes-cbar #btn-new-card:hover,
-    html[data-ui="v2"] #btn-new-sale-card:hover { background: #f1ff8a; color: var(--navy); box-shadow: none; }
-    html[data-ui="v2"] .btn-ghost, html[data-ui="v2"] .btn-trash { border-radius: 10px; }
-
-    /* Barra superior y buscador */
-    html[data-ui="v2"] .topnav { background: var(--bg); border-bottom: 1px solid var(--border); gap: 0.6rem; }
-    html[data-ui="v2"] .nav-cmd {
-      flex: 1 1 260px; max-width: 520px; margin: 0 auto; height: 2.1rem;
-      display: flex; align-items: center; gap: 0.5rem; padding: 0 0.7rem;
-      background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px;
-      color: var(--muted); font-size: 0.8rem; cursor: text; transition: border-color 150ms ease;
-    }
-    html[data-ui="v2"] .nav-cmd:focus-within { border-color: var(--lime); }
-    .nav-cmd input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-hi); font: inherit; }
-    .nav-cmd input::placeholder { color: var(--muted); }
-    .nav-cmd kbd { font: 500 0.62rem var(--font-body); color: var(--muted); border: 1px solid var(--border2); border-radius: 6px; padding: 0.1rem 0.35rem; white-space: nowrap; }
-    html[data-ui="v2"] .upill-ava { background: var(--lime); color: var(--navy); }
-    html[data-ui="v2"] .user-pill { background: var(--surface2); border-color: var(--border2); }
-
-    /* Riel lateral de navegación (escritorio) */
-    @media (min-width: 701px) {
-      html[data-ui="v2"] .topnav .nav-tabs { display: none; }
-      html[data-ui="v2"] .mobile-bottom-nav {
-        position: fixed; left: 0; top: var(--topnav-h); bottom: 0; z-index: 90;
-        width: var(--rail-w); display: flex; flex-direction: column; align-items: stretch;
-        gap: 0.3rem; padding: 0.7rem 0.3rem; overflow-y: auto;
-        background: var(--bg2); border-right: 1px solid var(--border);
-      }
-      html[data-ui="v2"] .mobile-nav-tab {
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 0.22rem; min-height: 3.1rem; padding: 0.4rem 0.1rem; border: 0; border-radius: 12px;
-        background: transparent; color: var(--muted); cursor: pointer;
-        font-family: var(--font-body); font-size: 0.46rem; font-weight: 600;
-        transition: background 150ms ease, color 150ms ease;
-      }
-      html[data-ui="v2"] .mobile-nav-tab .ico-ph { font-size: 1.15rem; }
-      html[data-ui="v2"] .mobile-nav-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      html[data-ui="v2"] .mobile-nav-tab:hover { background: var(--surface2); color: var(--text-hi); }
-      html[data-ui="v2"] .mobile-nav-tab.active { background: var(--lime); color: var(--navy); }
-      html[data-ui="v2"] .mobile-nav-tab:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-      html[data-ui="v2"] .main-layout { margin-left: var(--rail-w); }
-    }
-    @media (max-width: 700px) { html[data-ui="v2"] .nav-cmd { display: none; } }
-    html[data-ui="v2"] .sidebar { visibility: hidden; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s 220ms; }
-    html[data-ui="v2"] .sidebar.open { visibility: visible; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s; }
-
-    /* Encabezados */
-    html[data-ui="v2"] .cbar { background: var(--bg); }
-    html[data-ui="v2"] .cbar-title { font-family: var(--font-disp); font-size: 1.15rem; letter-spacing: -0.02em; }
-    html[data-ui="v2"] #tab-clientes,
-    html[data-ui="v2"] #tab-clientes[data-team="desarrollo"],
-    html[data-ui="v2"] #tab-clientes .clientes-body { background: var(--bg); }
-    html[data-ui="v2"] #tab-clientes .clientes-body::before,
-    html[data-ui="v2"] #tab-clientes .clientes-body::after { display: none; }
-    html[data-ui="v2"] #clientes-cbar { background: var(--bg); box-shadow: none; border-bottom-color: var(--border); padding-left: 1.35rem; }
-    html[data-ui="v2"] #clientes-cbar::before { display: none; }
-    html[data-ui="v2"] #clientes-cbar .cbar-title { font-size: 1.3rem; font-weight: 700; }
-
-    /* Tablero */
-    html[data-ui="v2"] .kanban-col,
-    html[data-ui="v2"] #tab-clientes .kanban-col,
-    html[data-ui="v2"] .kanban-pendientes { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
-    html[data-ui="v2"] #tab-clientes .kanban-col::before,
-    html[data-ui="v2"] #tab-clientes .kanban-pendientes::before { display: none; }
-    html[data-ui="v2"] .col-title,
-    html[data-ui="v2"] #tab-clientes .col-title,
-    html[data-ui="v2"] #tab-clientes .pend-title {
-      display: inline-block; font-family: var(--font-disp); font-size: 0.86rem; font-weight: 600;
-      letter-spacing: 0; text-transform: lowercase;
-    }
-    html[data-ui="v2"] .col-title::first-letter { text-transform: uppercase; }
-    html[data-ui="v2"] #tab-clientes .pend-title { text-transform: none; }
-    html[data-ui="v2"] .col-head { position: relative; padding-left: 1.9rem !important; }
-    html[data-ui="v2"] .col-head::before {
-      content: ''; position: absolute; left: 0.95rem; top: 50%; margin-top: -1px;
-      width: 10px; height: 10px; border-radius: 3px; background: var(--muted);
-    }
-    html[data-ui="v2"] .kanban-col[data-status="iniciada"] .col-head::before { background: var(--warn); }
-    html[data-ui="v2"] .kanban-col[data-status="en_proceso"] .col-head::before { background: #78a9ff; }
-    html[data-ui="v2"] .kanban-col[data-status="finalizado"] .col-head::before { background: var(--success); }
-    html[data-ui="v2"] .col-badge,
-    html[data-ui="v2"] #tab-clientes .col-badge,
-    html[data-ui="v2"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
-    html[data-ui="v2"] #tab-clientes .kanban-col:nth-child(3) .col-badge {
-      background: transparent; color: var(--muted); font-size: 0.8rem; font-weight: 500; padding: 0; min-width: 0;
-    }
-    html[data-ui="v2"] .kcard,
-    html[data-ui="v2"] #tab-clientes .kcard,
-    html[data-ui="v2"] #tab-clientes .kanban-col:nth-child(2) .kcard,
-    html[data-ui="v2"] #tab-clientes .kanban-col:nth-child(3) .kcard {
-      background: var(--surface2); border: 1px solid var(--border2); border-radius: 14px; box-shadow: none;
-    }
-    html[data-ui="v2"] .kcard:hover,
-    html[data-ui="v2"] #tab-clientes .kcard:hover { background: var(--surface3); border-color: #3a4654; box-shadow: none; transform: translateY(-1px); }
-    html[data-ui="v2"] .kcard:has(> .kcard-body)::before,
-    html[data-ui="v2"] .kcard:has(> .kcard-body)::after { display: none; }
-    html[data-ui="v2"] .kcard-title,
-    html[data-ui="v2"] #tab-clientes .kcard-title { font-family: var(--font-disp); font-weight: 600; }
-    html[data-ui="v2"] .empty-col { border: 1px dashed var(--border2); border-radius: 12px; }
-
-    /* Ficha del cliente: lista a la izquierda, ficha a la derecha */
-    html[data-ui="v2"] #card-overlay.open { align-items: stretch; gap: 1rem; padding: 1rem; background: rgba(5, 7, 10, 0.78); }
-    html[data-ui="v2"] #card-overlay:not(.is-ventas) .card-detail-modal {
-      flex: 1 1 auto; max-width: 1120px; height: auto; max-height: none;
-      border-radius: 16px; border-color: var(--border2); background: var(--surface);
-    }
-    html[data-ui="v2"] #card-overlay .card-cover-strip { background-color: var(--surface2); }
-    html[data-ui="v2"] #card-overlay .card-title-input { font-family: var(--font-disp); }
-    html[data-ui="v2"] #card-overlay:not(.is-ventas) .v2-card-list {
-      display: flex; flex: 0 0 280px; flex-direction: column; min-height: 0;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
-    }
-    .v2cl-head { padding: 0.8rem 0.8rem 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .v2cl-head strong { font: 600 0.86rem var(--font-disp); color: var(--text-hi); }
-    .v2cl-head input {
-      height: 2rem; border-radius: 9px; border: 1px solid var(--border2); background: var(--surface2);
-      color: var(--text-hi); font: 0.74rem var(--font-body); padding: 0 0.6rem; outline: 0;
-    }
-    .v2cl-head input:focus { border-color: var(--lime); }
-    .v2cl-body { flex: 1; overflow-y: auto; padding: 0 0.5rem 0.6rem; }
-    .v2cl-group { display: flex; align-items: center; gap: 0.4rem; padding: 0.7rem 0.35rem 0.3rem; font-size: 0.62rem; font-weight: 700; color: var(--muted); }
-    .v2cl-group i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
-    .v2cl-item {
-      width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.6rem;
-      border: 1px solid transparent; border-radius: 10px; background: transparent; cursor: pointer;
-      text-align: left; color: var(--text-hi); font-family: var(--font-body);
-    }
-    .v2cl-item:hover { background: var(--surface2); }
-    .v2cl-item.on { background: var(--surface3); border-color: var(--border2); }
-    .v2cl-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
-    .v2cl-dot.late { background: var(--danger); }
-    .v2cl-text { flex: 1; min-width: 0; }
-    .v2cl-name { display: block; font-size: 0.74rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .v2cl-sub { display: block; font-size: 0.62rem; color: var(--muted); margin-top: 0.1rem; }
-    .v2cl-empty { padding: 1rem 0.5rem; color: var(--muted); font-size: 0.7rem; text-align: center; }
-    @media (max-width: 900px) { html[data-ui="v2"] #card-overlay .v2-card-list { display: none !important; } }
-
-    /* Inicio: resumen del día */
-    .h2-wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
-    .h2-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; }
-    .h2-top h1 { font: 700 1.6rem var(--font-disp); letter-spacing: -0.02em; color: var(--text-hi); }
-    .h2-top p { color: var(--muted); font-size: 0.78rem; margin-top: 0.25rem; }
-    .h2-top > div:first-child { flex: 1 1 280px; }
-    .h2-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; }
-    .h2-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
-    .h2-card h2 { font: 600 0.86rem var(--font-disp); color: var(--text-hi); }
-    .h2-day { grid-column: span 2; grid-row: span 2; background: var(--navy); border-color: #243565; }
-    .h2-wide { grid-column: span 2; }
-    .h2-stat-label { color: var(--muted); font-size: 0.72rem; }
-    .h2-stat { font: 700 2.1rem/1 var(--font-disp); letter-spacing: -0.03em; color: var(--text-hi); }
-    .h2-stat-sub { font-size: 0.68rem; color: var(--muted); }
-    .h2-late { border-color: #8a3a35; }
-    .h2-late .h2-stat, .h2-late .h2-stat-sub { color: #ffb4ac; }
-    .h2-row-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .h2-seg { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, 0.25); }
-    .h2-seg button { border: 0; border-radius: 7px; padding: 0.3rem 0.65rem; background: transparent; color: #b9c4de; font: 600 0.66rem var(--font-body); cursor: pointer; }
-    .h2-seg button[aria-pressed="true"] { background: var(--lime); color: var(--navy); }
-    .h2-task {
-      display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.6rem 0.2rem;
-      border: 0; border-top: 1px solid #243565; background: transparent; color: var(--text-hi);
-      text-align: left; cursor: pointer; font-family: var(--font-body);
-    }
-    .h2-task:hover .h2-task-title { text-decoration: underline; }
-    .h2-task-box { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #5c6978; flex-shrink: 0; }
-    .h2-task-text { flex: 1; min-width: 0; }
-    .h2-task-title { display: block; font-size: 0.76rem; font-weight: 500; overflow-wrap: anywhere; }
-    .h2-task-client { display: block; font-size: 0.64rem; color: #b9c4de; margin-top: 0.1rem; }
-    .h2-tag { font-size: 0.6rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 6px; background: #0e1730; color: var(--text); white-space: nowrap; }
-    .h2-tag.late { background: #3a1a18; color: #ffb4ac; }
-    .h2-tag.today { color: var(--lime); }
-    .h2-empty { color: #b9c4de; font-size: 0.72rem; padding: 0.8rem 0; }
-    .h2-agenda-item { display: flex; align-items: center; gap: 0.7rem; width: 100%; padding: 0.5rem 0; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text-hi); text-align: left; cursor: pointer; font-family: var(--font-body); font-size: 0.74rem; }
-    .h2-agenda-item:first-of-type { border-top: 0; }
-    .h2-agenda-when { width: 4.6rem; flex-shrink: 0; font: 600 0.7rem var(--font-disp); color: var(--lime); }
-    .h2-agenda-meta { margin-left: auto; color: var(--muted); font-size: 0.62rem; white-space: nowrap; }
-    .h2-load { display: flex; align-items: center; gap: 0.6rem; font-size: 0.72rem; }
-    .h2-load span:first-child { width: 9.5rem; flex-shrink: 0; }
-    .h2-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
-    .h2-bar i { display: block; height: 100%; border-radius: 4px; }
-    .h2-load b { width: 1.6rem; text-align: right; color: var(--muted); font-weight: 500; }
-    .h2-links { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .h2-more { color: var(--lime); font-size: 0.7rem; font-weight: 600; background: none; border: 0; padding: 0.5rem 0 0; cursor: pointer; text-align: left; font-family: var(--font-body); }
-    @media (max-width: 1000px) { .h2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 700px) { .h2-search { display: none; } }
-    @media (max-width: 600px) { .h2-grid { grid-template-columns: 1fr; } .h2-day, .h2-wide { grid-column: auto; } }
   </style>
 </head>
 
@@ -9538,9 +9312,6 @@
         <button class="nav-tab active" data-tab="clientes" onclick="switchTab('clientes')">CLIENTES</button>
         <button class="nav-tab" data-tab="calendario" onclick="switchTab('calendario')">CALENDARIO</button>
       </div>
-      <label class="nav-cmd" for="global-search"><i class="ico-ph" data-ico="search"></i><input id="global-search" type="search"
-          aria-label="Buscar cliente o tarea" placeholder="Buscar cliente o tarea" autocomplete="off"
-          oninput="onSearch(this.value)" /><kbd>Ctrl K</kbd></label>
       <div class="topnav-right">
         <button id="global-whatsapp-btn" class="global-whatsapp-btn disconnected" onclick="openGlobalWhatsappModal()"
           title="WhatsApp de la Empresa">
@@ -9568,13 +9339,6 @@
       <button class="dd-item" onclick="openProfileModal()"><i class="ico-ph" data-ico="user"></i> Mi perfil</button>
       <button class="dd-item" onclick="switchTab('notas')"><i class="ico-ph" data-ico="book"></i> Notas</button>
       <button class="dd-item" onclick="switchTab('talentos')"><i class="ico-ph" data-ico="users"></i> Equipo</button>
-      <div class="dd-ui" role="group" aria-labelledby="dd-ui-label">
-        <span class="dd-ui-label" id="dd-ui-label">Estilo de la interfaz</span>
-        <div class="dd-ui-opts">
-          <button type="button" data-ui-opt="v2" aria-pressed="true" onclick="setUiVersion('v2')">Nuevo (v2)</button>
-          <button type="button" data-ui-opt="v1" aria-pressed="false" onclick="setUiVersion('v1')">Clásico (v1)</button>
-        </div>
-      </div>
       <hr style="border:none;border-top:1px solid var(--border);margin:0.2rem 0">
       <button class="dd-item danger" onclick="doLogout()"><i class="ico-ph" data-ico="logout"></i> Cerrar
         sesión</button>
@@ -9830,7 +9594,6 @@
   </dialog>
 
   <div id="card-overlay" class="overlay" onclick="overlayBg(event)">
-    <aside id="v2-card-list" class="v2-card-list" aria-label="Clientes del tablero"></aside>
     <div class="modal card-detail-modal" onclick="event.stopPropagation()">
       <div id="modal-cover-strip" class="card-cover-strip">
         <div class="card-detail-topbar">
@@ -13818,8 +13581,6 @@
       $('app').style.display = 'flex';
       const u = currentUser;
       loadMyClientsPref();
-      applyUiVersion(loadUiPref(u));
-      try { localStorage.setItem('cd-ui', uiVersion()); } catch (_err) { }
       activeTeam = canViewTeam(activeTeam) ? activeTeam : u.equipo;
       syncClientesTheme();
       setAvatarElement($('pill-ava'), u);
@@ -13839,7 +13600,7 @@
       if (u.equipo === 'ventas' || activeTeam === 'ventas') {
         switchTab('ventas');
       } else {
-        switchTab(homeTabForUser());
+        switchTab(u.equipo === 'marketing' ? 'inicio' : 'clientes');
       }
       // Enlace directo: app.consultoriadigital.io/#analisis abre la pestaña Análisis (solo admin).
       if (location.hash === '#analisis' && isAdmin()) switchTab('analisis');
@@ -14367,7 +14128,7 @@
     }
 
     function goClientesHome() {
-      switchTab(homeTabForUser());
+      switchTab(currentUser?.equipo === 'marketing' ? 'inicio' : 'clientes');
     }
 
     // Keep logo navigation to clients tab
@@ -18123,212 +17884,7 @@
     /* ─────────────────────────────────────────
        SEARCH
     ───────────────────────────────────────── */
-    function onSearch(v) {
-      searchQ = v;
-      const clientesBtn = document.querySelector('.nav-tab[data-tab="clientes"]');
-      const canOpenClientes = clientesBtn && clientesBtn.style.display !== 'none';
-      if (activeTab !== 'clientes' && v && canOpenClientes) switchTab('clientes'); else renderBoard();
-    }
-
-    // ── Estilo de la interfaz: v2 (nuevo, predeterminado) o v1 (clásico) ──
-    const UI_VERSIONS = ['v1', 'v2'];
-    function uiVersion() { return document.documentElement.dataset.ui === 'v1' ? 'v1' : 'v2'; }
-    function uiPrefKey(u) { return 'cd-ui:' + (u && u.id ? u.id : 'anon'); }
-    function loadUiPref(u) {
-      try {
-        const v = localStorage.getItem(uiPrefKey(u));
-        return UI_VERSIONS.includes(v) ? v : 'v2';
-      } catch (_err) { return 'v2'; }
-    }
-    function applyUiVersion(v) {
-      const version = UI_VERSIONS.includes(v) ? v : 'v2';
-      document.documentElement.dataset.ui = version;
-      document.querySelectorAll('[data-ui-opt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.uiOpt === version)));
-      return version;
-    }
-    function setUiVersion(v) {
-      const version = applyUiVersion(v);
-      try {
-        localStorage.setItem(uiPrefKey(currentUser), version);
-        localStorage.setItem('cd-ui', version);
-      } catch (_err) { }
-      if (!currentUser) return;
-      applyAccessUi();
-      const tab = activeTab === 'inicio' && !workspaceAllowed('inicio') ? 'clientes' : activeTab;
-      switchTab(tab);
-      if ($('card-overlay')?.classList.contains('open')) renderV2CardList();
-      toast(version === 'v2' ? 'Estilo nuevo activado' : 'Estilo clásico activado', 'success');
-    }
-    function homeTabForUser() {
-      return currentUser?.equipo === 'marketing' || (uiVersion() === 'v2' && workspaceAllowed('inicio')) ? 'inicio' : 'clientes';
-    }
-
-    // ── v2 · Lista de clientes al lado de la ficha ──
-    let v2ListQ = '';
-    function v2CardIsLate(c) {
-      return !!(c.vence && c.estado !== 'finalizado' && c.vence < localIsoDate(new Date()));
-    }
-    function localIsoDate(d) {
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    }
-    function renderV2CardList() {
-      const aside = $('v2-card-list');
-      const overlay = $('card-overlay');
-      if (!aside || !overlay) return;
-      const current = getCards().find(x => x.id === editingId);
-      overlay.classList.toggle('is-ventas', !current || current.equipo === 'ventas');
-      if (uiVersion() !== 'v2' || !current || current.equipo === 'ventas') { aside.innerHTML = ''; return; }
-      const q = v2ListQ.trim().toLowerCase();
-      const cards = filteredCards().filter(c => !c.deletedAt && c.equipo !== 'ventas')
-        .filter(c => !q || clientName(c).toLowerCase().includes(q));
-      const colors = { iniciada: 'var(--warn)', en_proceso: '#78a9ff', finalizado: 'var(--success)' };
-      const labels = { iniciada: 'Iniciada', en_proceso: 'En proceso', finalizado: 'Finalizado' };
-      const groups = STATUSES.map(status => {
-        const list = cards.filter(c => c.estado === status).sort(byPosition);
-        if (!list.length) return '';
-        return `<div class="v2cl-group"><i style="background:${colors[status]}"></i>${labels[status]} · ${list.length}</div>` +
-          list.map(c => {
-            const st = checklistStats(c.checklist);
-            const late = v2CardIsLate(c);
-            const sub = late ? 'Vencida' : st.total ? `${st.done} de ${st.total} tareas` : (TEAMS[c.equipo] || c.equipo || '');
-            return `<button type="button" class="v2cl-item${c.id === editingId ? ' on' : ''}" data-id="${esc(c.id)}" onclick="v2OpenFromList(this.dataset.id)"${c.id === editingId ? ' aria-current="true"' : ''}>
-              <span class="v2cl-dot${late ? ' late' : ''}"></span>
-              <span class="v2cl-text"><span class="v2cl-name">${esc(clientName(c))}</span><span class="v2cl-sub">${esc(sub)}</span></span>
-            </button>`;
-          }).join('');
-      }).join('');
-      const hadFocus = document.activeElement && document.activeElement.id === 'v2cl-search';
-      aside.innerHTML = `<div class="v2cl-head"><strong>Clientes</strong>
-        <input id="v2cl-search" type="search" aria-label="Filtrar clientes" placeholder="Filtrar clientes" value="${esc(v2ListQ)}" oninput="v2ListQ=this.value;renderV2CardList()" autocomplete="off" /></div>
-        <div class="v2cl-body">${groups || '<div class="v2cl-empty">No hay clientes con ese nombre.</div>'}</div>`;
-      if (hadFocus) {
-        const input = $('v2cl-search');
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
-      }
-      aside.querySelector('.v2cl-item.on')?.scrollIntoView({ block: 'nearest' });
-    }
-    function v2OpenFromList(id) {
-      if (id === editingId) return;
-      flushAutosaveCard();
-      openCard(id);
-    }
-    const openCardBase = openCard;
-    openCard = function (id) {
-      const result = openCardBase.apply(this, arguments);
-      renderV2CardList();
-      return result;
-    };
-
-    // ── v2 · Inicio: resumen del día ──
-    let homeScope = 'mias';
-    function setHomeScope(scope) { homeScope = scope; renderHomeV2(); }
-    function homeVisibleCards() {
-      return getCards().filter(c => !c.deletedAt && c.equipo !== 'ventas' && canViewTeam(c.equipo));
-    }
-    function homeGreeting() {
-      const h = new Date().getHours();
-      return h < 13 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
-    }
-    function homeDueTag(card, today) {
-      if (!card.vence || card.estado === 'finalizado') return '';
-      if (card.vence < today) return '<span class="h2-tag late">Vencida</span>';
-      if (card.vence === today) return '<span class="h2-tag today">Hoy</span>';
-      const d = calendarDateTime(card.vence);
-      return d ? `<span class="h2-tag">${esc(d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }))}</span>` : '';
-    }
-    function homeTasks(cards, today) {
-      const uid = currentUser.id;
-      const out = [];
-      cards.filter(c => c.estado !== 'finalizado').forEach(card => {
-        const member = cardUserIds(card).includes(uid);
-        normalizeChecklist(card.checklist).forEach(item => {
-          if (item.done) return;
-          if (homeScope === 'mias' ? item.usuario !== uid : !member) return;
-          out.push({ card, item });
-        });
-      });
-      const rank = c => !c.vence ? 3 : c.vence < today ? 0 : c.vence === today ? 1 : 2;
-      return out.sort((a, b) => rank(a.card) - rank(b.card) || String(a.card.vence || '').localeCompare(String(b.card.vence || '')));
-    }
-    function renderHomeV2() {
-      const root = $('marketing-home');
-      if (!root || !currentUser) return;
-      const today = localIsoDate(new Date());
-      const cards = homeVisibleCards();
-      const open = cards.filter(c => c.estado !== 'finalizado');
-      const late = open.filter(c => c.vence && c.vence < today);
-      const dueToday = open.filter(c => c.vence === today);
-      const tasks = homeTasks(cards, today);
-      const shown = tasks.slice(0, 7);
-      const dateText = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-      const agenda = typeof agendaItems === 'function' ? agendaItems().slice(0, 5) : [];
-      const teams = ['marketing', 'desarrollo', 'admin'].filter(t => canViewTeam(t));
-      const teamColors = { marketing: '#f4a340', desarrollo: '#78a9ff', admin: '#c9d3dd' };
-      const maxLoad = Math.max(1, ...teams.map(t => open.filter(c => c.equipo === t).length));
-      const shortcuts = [
-        ['clientes', currentUser.equipo === 'marketing' ? 'Checklist' : 'Clientes'],
-        ['calendario', 'Calendario'],
-        ['cronograma', 'Cronograma'],
-        ['estadisticas', 'Estadísticas'],
-        ['credenciales', 'Credenciales'],
-        ['analisis', 'Análisis'],
-      ].filter(([tab]) => {
-        if (['cronograma', 'estadisticas', 'credenciales'].includes(tab)) return workspaceAllowed(tab);
-        if (tab === 'analisis') return isAdmin();
-        return true;
-      });
-      const taskRows = shown.length ? shown.map(({ card, item }) => `
-        <button type="button" class="h2-task" data-id="${esc(card.id)}" onclick="openCard(this.dataset.id)">
-          <span class="h2-task-box" aria-hidden="true"></span>
-          <span class="h2-task-text"><span class="h2-task-title">${esc(item.text)}</span><span class="h2-task-client">${esc(clientName(card))}</span></span>
-          ${homeDueTag(card, today)}
-        </button>`).join('')
-        : `<div class="h2-empty">${homeScope === 'mias' ? 'No tenés tareas pendientes asignadas.' : 'Tus clientes no tienen tareas pendientes.'}</div>`;
-      const agendaRows = agenda.length ? agenda.map(item => {
-        const when = item.date.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) + (item.type === 'event' && item.event.horaInicio ? ' ' + item.event.horaInicio : '');
-        const action = item.type === 'client' ? `openCard('${esc(item.card.id)}')` : `openAgendaEvent('${esc(item.event.id)}')`;
-        return `<button type="button" class="h2-agenda-item" onclick="${action}"><span class="h2-agenda-when">${esc(when)}</span><span>${esc(item.title)}</span><span class="h2-agenda-meta">${item.type === 'client' ? 'Vencimiento' : 'Evento'}</span></button>`;
-      }).join('') : '<div class="h2-stat-sub">No hay vencimientos ni eventos próximos.</div>';
-      root.innerHTML = `<div class="h2-wrap">
-        <div class="h2-top">
-          <div><h1>${homeGreeting()}, ${esc(currentUser.nombre)}</h1><p>${esc(dateText.charAt(0).toUpperCase() + dateText.slice(1))} · ${tasks.length} ${tasks.length === 1 ? 'tarea pendiente' : 'tareas pendientes'}</p></div>
-          <button type="button" class="btn btn-ghost btn-sm h2-search" onclick="$('global-search').focus()"><i class="ico-ph" data-ico="search"></i> Buscar <kbd style="font:500 .6rem var(--font-body);color:var(--muted)">Ctrl K</kbd></button>
-          ${currentUser.equipo !== 'admin' || activeTeam !== 'admin' ? `<button type="button" class="btn btn-primary btn-sm" onclick="switchTab('clientes');openNewCard()"><i class="ico-ph" data-ico="plus"></i> Nueva tarjeta</button>` : ''}
-        </div>
-        <div class="h2-grid">
-          <section class="h2-card h2-day" aria-labelledby="h2-day-title">
-            <div class="h2-row-head"><h2 id="h2-day-title">Tu día</h2>
-              <div class="h2-seg" role="group" aria-label="Qué tareas ver">
-                <button type="button" aria-pressed="${homeScope === 'mias'}" onclick="setHomeScope('mias')">Mías</button>
-                <button type="button" aria-pressed="${homeScope === 'equipo'}" onclick="setHomeScope('equipo')">De mis clientes</button>
-              </div></div>
-            ${taskRows}
-            ${tasks.length > shown.length ? `<button type="button" class="h2-more" onclick="switchTab('clientes')">Ver las ${tasks.length} en Clientes →</button>` : ''}
-          </section>
-          <section class="h2-card"><span class="h2-stat-label">Clientes activos</span><span class="h2-stat">${open.length}</span><span class="h2-stat-sub">${cards.length - open.length} finalizados</span></section>
-          <section class="h2-card${late.length ? ' h2-late' : ''}"><span class="h2-stat-label">Vencidos</span><span class="h2-stat">${late.length}</span><span class="h2-stat-sub">${late.length ? 'Revisar ahora' : 'Nada vencido'}</span></section>
-          <section class="h2-card"><span class="h2-stat-label">Vencen hoy</span><span class="h2-stat">${dueToday.length}</span><span class="h2-stat-sub">${dueToday.length ? esc(dueToday.slice(0, 2).map(clientName).join(', ')) : 'Sin vencimientos hoy'}</span></section>
-          <section class="h2-card"><span class="h2-stat-label">Tareas pendientes</span><span class="h2-stat">${tasks.length}</span><span class="h2-stat-sub">${homeScope === 'mias' ? 'Asignadas a vos' : 'En tus clientes'}</span></section>
-          <section class="h2-card h2-wide" aria-labelledby="h2-agenda-title"><div class="h2-row-head"><h2 id="h2-agenda-title">Agenda</h2><button type="button" class="h2-more" style="padding:0" onclick="switchTab('calendario')">Ver calendario →</button></div>${agendaRows}</section>
-          <section class="h2-card h2-wide" aria-labelledby="h2-load-title"><h2 id="h2-load-title">Carga por equipo</h2>
-            ${teams.map(t => { const n = open.filter(c => c.equipo === t).length; return `<div class="h2-load"><span>${esc(TEAMS[t] || t)}</span><span class="h2-bar"><i style="width:${Math.round(n * 100 / maxLoad)}%;background:${teamColors[t]}"></i></span><b>${n}</b></div>`; }).join('')}
-          </section>
-          <section class="h2-card h2-wide" aria-labelledby="h2-links-title"><h2 id="h2-links-title">Ir a</h2>
-            <div class="h2-links">${shortcuts.map(([tab, label]) => `<button type="button" class="btn btn-ghost btn-sm" onclick="switchTab('${tab}')">${label}</button>`).join('')}</div>
-          </section>
-        </div>
-      </div>`;
-      if (typeof hydrateIcons === 'function') hydrateIcons(root);
-    }
-
-    document.addEventListener('keydown', event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        const box = $('global-search');
-        if (box && box.offsetParent) { box.focus(); box.select(); }
-      }
-    });
+    function onSearch(v) { searchQ = v; renderBoard(); }
 
     /* ─────────────────────────────────────────
        CALENDAR
