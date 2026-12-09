@@ -54,6 +54,8 @@ function openMonthlyWorkspaceEditor(entry, clients) {
 }
 
 function workspaceAllowed(tab) {
+  // En el estilo nuevo (v2) Inicio es el resumen del día de cualquier persona que vea clientes.
+  if (tab === 'inicio' && typeof uiVersion === 'function' && uiVersion() === 'v2') return isAdmin() || currentUser?.equipo !== 'ventas';
   if (tab === 'credenciales') return isAdmin() || ['marketing', 'desarrollo'].includes(currentUser?.equipo);
   return isAdmin() || currentUser?.equipo === 'marketing';
 }
@@ -78,6 +80,7 @@ function clearWorkspace() {
 }
 
 function renderMarketingHome() {
+  if (typeof uiVersion === 'function' && uiVersion() === 'v2') return renderHomeV2();
   const options = [
     ['calendario', '01', 'Calendario', 'Reuniones, eventos y fechas importantes'],
     ['cronograma', '02', 'Cronograma', 'Organizá las tareas y publicaciones de la semana'],
