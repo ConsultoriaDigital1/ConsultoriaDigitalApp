@@ -5,11 +5,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ConsultoriaDigital</title>
+  <script>
+    // Estilo de la interfaz: "lima" (predeterminado), "claro" o "clasico". Se guarda por navegador.
+    // "claro" usa la misma distribución que "lima" (data-ui="lima") con data-tone="claro".
+    (function () {
+      var v = 'lima';
+      try { v = localStorage.getItem('cd-ui') || 'lima'; } catch (e) { }
+      if (v !== 'clasico' && v !== 'claro') v = 'lima';
+      document.documentElement.dataset.ui = v === 'clasico' ? 'clasico' : 'lima';
+      document.documentElement.dataset.tone = v === 'claro' ? 'claro' : 'oscuro';
+    })();
+  </script>
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Sora:wght@600;700;800&display=swap"
     rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js" defer></script>
   <style>
@@ -9290,6 +9301,226 @@
     .statistics-client-button:hover { border-color:#579dff; background:var(--surface2); }.statistics-client-button strong { font-size:.95rem; overflow-wrap:anywhere; }.statistics-client-button>span { font-size:.65rem; color:var(--muted); }.statistics-client-button .statistics-client-open { color:#9dc4ff; margin-top:auto; }
     dialog.statistics-client-dialog { padding:24px; }.statistics-client-dialog .audit-head { margin-bottom:24px; }.statistics-period-label { color:var(--muted); font-size:.65rem; margin-bottom:16px; }#statistics-period-error[hidden] { display:none; }
     @media(max-width:600px) { .statistics-client-grid { grid-template-columns:1fr; }dialog.statistics-client-dialog { padding:16px; }.statistics-client-dialog .ws-toolbar .btn { flex:1 1 auto; min-height:44px; } }
+
+    /* ═══════════════════════════════════════════
+   ESTILO DE LA INTERFAZ: "LIMA"
+   Fondo lima, paneles negros redondeados y menú en barra lateral.
+   Todo va bajo html[data-ui="lima"] y solo en escritorio, así el
+   estilo clásico y la vista de celular quedan exactamente como estaban.
+   ═══════════════════════════════════════════ */
+    .dd-ui { padding: 0.45rem 0.7rem 0.55rem; }
+    .dd-ui-label { display: block; font-size: 0.62rem; font-weight: 700; color: var(--muted); margin-bottom: 0.35rem; }
+    .dd-ui-opts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--border); }
+    .dd-ui-opts button { border: 0; border-radius: 7px; padding: 0.4rem 0.3rem; background: transparent; color: var(--text); font: 600 0.7rem var(--font-body); cursor: pointer; }
+    .dd-ui-opts button:hover { color: var(--text-hi); }
+    .dd-ui-opts button[aria-pressed="true"] { background: var(--lime); color: #14181c; }
+    @media (max-width: 700px) { .dd-ui { display: none; } }
+
+    @media (min-width: 701px) {
+      html[data-ui="lima"] {
+        --ink: #14181c;
+        --ink-2: #242a30;
+        --ink-3: #2e353c;
+        --rail-w: 15rem;
+        --rail-gap: 1rem;
+        --font-lima: "Sora", "Nunito Sans", sans-serif;
+      }
+      html[data-ui="lima"] body,
+      html[data-ui="lima"] #app { background: var(--lime); }
+
+      /* Barra lateral: reutiliza la navegación de celular como panel fijo */
+      html[data-ui="lima"] .topnav .nav-tabs,
+      html[data-ui="lima"] .topnav .brand { display: none; }
+      html[data-ui="lima"] .mobile-bottom-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        position: fixed;
+        left: var(--rail-gap);
+        top: var(--rail-gap);
+        bottom: var(--rail-gap);
+        width: var(--rail-w);
+        box-sizing: border-box;
+        padding: 5.2rem 0.85rem 1rem;
+        border-radius: 1.6rem;
+        background: var(--ink) url("logo.webp") no-repeat center -1.55rem / 12.2rem auto;
+        overflow-y: auto;
+        z-index: 150;
+      }
+      html[data-ui="lima"] .mobile-nav-tab {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex: none;
+        min-height: 2.75rem;
+        padding: 0 0.9rem;
+        border: 0;
+        border-radius: 0.85rem;
+        background: transparent;
+        color: #c3cad2;
+        font: 600 0.86rem var(--font-body);
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+      html[data-ui="lima"] .mobile-nav-tab .ico-ph { font-size: 1.05rem; }
+      html[data-ui="lima"] .mobile-nav-tab:hover { background: var(--ink-2); color: #ffffff; }
+      html[data-ui="lima"] .mobile-nav-tab.active { background: var(--lime); color: var(--ink); }
+      html[data-ui="lima"] .mobile-nav-tab:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+      html[data-ui="lima"] .topnav,
+      html[data-ui="lima"] .main-layout { margin-left: calc(var(--rail-w) + var(--rail-gap) * 2); }
+
+      /* El panel de equipos se desliza desde la izquierda: oculto del todo mientras está cerrado */
+      html[data-ui="lima"] .sidebar { visibility: hidden; border-radius: 1.6rem; border-right: 0; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s 220ms; }
+      html[data-ui="lima"] .sidebar.open { visibility: visible; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+
+      /* Barra superior sobre el lima */
+      html[data-ui="lima"] .topnav { background: transparent; border-bottom: 0; padding-right: var(--rail-gap); }
+      html[data-ui="lima"] .hamburger-btn span { background: var(--ink); }
+      html[data-ui="lima"] .topnav-right { margin-left: auto; }
+      html[data-ui="lima"] .user-pill,
+      html[data-ui="lima"] .global-whatsapp-btn { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+      html[data-ui="lima"] .upill-ava { background: var(--lime); color: var(--ink); }
+
+      /* Cada sección es un panel negro redondeado sobre el fondo lima */
+      html[data-ui="lima"] .content { padding: 0 var(--rail-gap) var(--rail-gap) 0; }
+      html[data-ui="lima"] .tab-panel { background: var(--bg); border-radius: 1.6rem; }
+
+      /* Clientes: título y botones directo sobre el lima */
+      html[data-ui="lima"] #tab-clientes,
+      html[data-ui="lima"] #tab-clientes[data-team="desarrollo"],
+      html[data-ui="lima"] #tab-clientes .clientes-body { background: transparent; border-radius: 0; }
+      html[data-ui="lima"] #clientes-cbar {
+        align-items: flex-end;
+        min-height: 0;
+        padding: 0 0 1.1rem;
+        background: transparent;
+        border-bottom: 0;
+        box-shadow: none;
+      }
+      html[data-ui="lima"] #clientes-cbar::before { display: none; }
+      html[data-ui="lima"] #clientes-cbar > div:first-child { display: flex; flex-direction: column-reverse; gap: 0.3rem; }
+      html[data-ui="lima"] #clientes-cbar .cbar-title {
+        font: 800 2.4rem var(--font-lima);
+        white-space: nowrap;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: var(--ink);
+      }
+      html[data-ui="lima"] #clientes-cbar .cbar-sub { margin-top: 0; font-size: 0.78rem; font-weight: 600; color: #2f3a00; }
+      html[data-ui="lima"] #clientes-cbar .cbar-sub::before { background: var(--ink); box-shadow: none; }
+      html[data-ui="lima"] #clientes-cbar .btn {
+        min-height: 2.6rem;
+        padding: 0 1.05rem;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink);
+        font-size: 0.78rem;
+        font-weight: 600;
+        box-shadow: none;
+      }
+      html[data-ui="lima"] #clientes-cbar .btn:hover,
+      html[data-ui="lima"] #clientes-cbar #btn-my-clients[aria-pressed="true"],
+      html[data-ui="lima"] #clientes-cbar #btn-new-card,
+      html[data-ui="lima"] #clientes-cbar #btn-new-card:hover {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--lime);
+        box-shadow: none;
+      }
+      html[data-ui="lima"] #clientes-cbar > div:last-child { flex: 1 1 0; min-width: 0; }
+      html[data-ui="lima"] #clientes-cbar select.btn { padding-right: 2rem; max-width: 100%; }
+      html[data-ui="lima"] #clientes-cbar select.btn option { background: var(--ink); color: #ffffff; }
+
+      /* Tablero */
+      html[data-ui="lima"] #tab-clientes .kanban-wrap { padding: 0 0 0.35rem; gap: 1rem; scrollbar-color: var(--ink) transparent; }
+      html[data-ui="lima"] #tab-clientes .kanban-col,
+      html[data-ui="lima"] #tab-clientes .kanban-pendientes,
+      html[data-ui="lima"] #tab-clientes .clientes-agenda {
+        background: var(--ink);
+        border: 0;
+        border-radius: 1.6rem;
+        box-shadow: none;
+      }
+      html[data-ui="lima"] #tab-clientes .kanban-col::before,
+      html[data-ui="lima"] #tab-clientes .kanban-pendientes::before,
+      html[data-ui="lima"] #tab-clientes .clientes-agenda::before { display: none; }
+      html[data-ui="lima"] #tab-clientes .col-head { padding: 1.1rem 1.2rem 0.7rem; align-items: baseline; }
+      html[data-ui="lima"] #tab-clientes .col-title,
+      html[data-ui="lima"] #tab-clientes .pend-title,
+      html[data-ui="lima"] #tab-clientes .agenda-title { font-family: var(--font-lima); font-weight: 700; color: #ffffff; }
+      html[data-ui="lima"] #tab-clientes .col-badge,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(3) .col-badge {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--lime);
+        font: 800 2rem var(--font-lima);
+        line-height: 1;
+      }
+      html[data-ui="lima"] #tab-clientes .kcard,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(2) .kcard,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(3) .kcard {
+        background: var(--ink-2);
+        border-color: transparent;
+        border-radius: 0.85rem;
+        box-shadow: none;
+      }
+      html[data-ui="lima"] #tab-clientes .kcard:hover { background: var(--ink-3); border-color: transparent; box-shadow: none; }
+      html[data-ui="lima"] #tab-clientes .add-card-btn { border-radius: 0.85rem; }
+      /* Pendientes: el acento naranja pasa a lima */
+      html[data-ui="lima"] #tab-clientes .pend-filter.active,
+      html[data-ui="lima"] #tab-clientes .pend-add-btn { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+      html[data-ui="lima"] #tab-clientes .pend-count { background: transparent; border: 0; color: var(--lime); font: 800 1.5rem var(--font-lima); line-height: 1; padding: 0; }
+    }
+
+    /* ── Modo claro del estilo "lima": misma distribución, fondo papel y paneles blancos ── */
+    @media (min-width: 701px) {
+      html[data-ui="lima"][data-tone="claro"] {
+        --bg: #ffffff;
+        --bg2: #f3f4ec;
+        --surface: #ffffff;
+        --surface2: #f1f2ea;
+        --surface3: #e2e5d8;
+        --border: rgba(20, 24, 28, 0.12);
+        --border2: rgba(20, 24, 28, 0.22);
+        --text: #3a4149;
+        --text-hi: #14181c;
+        --muted: #5b6470;
+        --shadow: 0 4px 16px rgba(20, 24, 28, 0.12);
+        --shadow-lg: 0 16px 48px rgba(20, 24, 28, 0.2);
+        color-scheme: light;
+      }
+      html[data-ui="lima"][data-tone="claro"] body,
+      html[data-ui="lima"][data-tone="claro"] #app { background: #f3f4ec; }
+      html[data-ui="lima"][data-tone="claro"] #clientes-cbar .cbar-sub { color: #3a4149; }
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-pendientes,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .clientes-agenda { background: #ffffff; box-shadow: 0 1px 0 rgba(20, 24, 28, 0.06); }
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .col-title,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-title,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-title { color: var(--ink); }
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .col-badge,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .col-badge,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-count {
+        padding: 0.15rem 0.7rem;
+        border-radius: 999px;
+        background: var(--lime);
+        color: var(--ink);
+        font-size: 1.15rem;
+      }
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .kcard,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .kcard { background: #f1f2ea; }
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard:hover { background: #e2e5d8; }
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard-title { color: var(--ink); }
+      /* La columna de actividad de la ficha tiene fondo oscuro fijo: en claro usa el gris papel */
+      html[data-ui="lima"][data-tone="claro"] .card-detail-activity { background: var(--bg2); }
+    }
   </style>
 </head>
 
@@ -9422,6 +9653,14 @@
       <button class="dd-item" onclick="openProfileModal()"><i class="ico-ph" data-ico="user"></i> Mi perfil</button>
       <button class="dd-item" onclick="switchTab('notas')"><i class="ico-ph" data-ico="book"></i> Notas</button>
       <button class="dd-item" onclick="switchTab('talentos')"><i class="ico-ph" data-ico="users"></i> Equipo</button>
+      <div class="dd-ui">
+        <span class="dd-ui-label">Estilo de la interfaz</span>
+        <div class="dd-ui-opts" role="group" aria-label="Estilo de la interfaz">
+          <button type="button" data-ui-opt="lima" onclick="setUiStyle('lima')">Lima</button>
+          <button type="button" data-ui-opt="claro" onclick="setUiStyle('claro')">Claro</button>
+          <button type="button" data-ui-opt="clasico" onclick="setUiStyle('clasico')">Clásico</button>
+        </div>
+      </div>
       <hr style="border:none;border-top:1px solid var(--border);margin:0.2rem 0">
       <button class="dd-item danger" onclick="doLogout()"><i class="ico-ph" data-ico="logout"></i> Cerrar
         sesión</button>
@@ -19361,6 +19600,24 @@
     }
 
     function toggleDD() { $('user-dd').classList.toggle('open'); }
+    // Estilo de la interfaz ("lima", "claro" o "clasico"): se aplica al instante y se recuerda en este navegador.
+    function currentUiStyle() {
+      const root = document.documentElement.dataset;
+      if (root.ui === 'clasico') return 'clasico';
+      return root.tone === 'claro' ? 'claro' : 'lima';
+    }
+    function syncUiStyleButtons() {
+      const current = currentUiStyle();
+      document.querySelectorAll('[data-ui-opt]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.uiOpt === current)));
+    }
+    function setUiStyle(style) {
+      const next = ['clasico', 'claro'].includes(style) ? style : 'lima';
+      document.documentElement.dataset.ui = next === 'clasico' ? 'clasico' : 'lima';
+      document.documentElement.dataset.tone = next === 'claro' ? 'claro' : 'oscuro';
+      try { localStorage.setItem('cd-ui', next); } catch (e) { }
+      syncUiStyleButtons();
+    }
+    syncUiStyleButtons();
     function closeDD() { $('user-dd').classList.remove('open'); }
     document.addEventListener('click', e => {
       const dd = $('user-dd');
