@@ -47,7 +47,7 @@ if (process.env.NODE_ENV === 'production' && SESSION_SECRET === 'dev-only-change
 
 async function ensureDatabaseMigrations() {
   await pool.query(workspace.schema);
-  await pool.query("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+  await pool.query("CREATE TABLE IF NOT EXISTS cd_app_config (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
   await pool.query("ALTER TABLE cards ADD COLUMN IF NOT EXISTS whatsapp_lid_alias TEXT NOT NULL DEFAULT ''");
   await pool.query("CREATE INDEX IF NOT EXISTS idx_cards_whatsapp_lid_alias ON cards(whatsapp_lid_alias)");
   await pool.query("ALTER TABLE cards ADD COLUMN IF NOT EXISTS pauta_url TEXT NOT NULL DEFAULT ''");
@@ -1294,7 +1294,7 @@ const CONFIGURABLE_MODULES = ['inicio', 'cronograma', 'estadisticas', 'credencia
 const DEFAULT_HIDDEN_MODULES = ['inicio', 'ventas'];
 
 async function hiddenModules() {
-  const { rows } = await pool.query("SELECT value FROM app_settings WHERE key = 'hidden_modules'");
+  const { rows } = await pool.query("SELECT value FROM cd_app_config WHERE key = 'hidden_modules'");
   if (!rows.length || !Array.isArray(rows[0].value)) return DEFAULT_HIDDEN_MODULES;
   return rows[0].value.filter(m => CONFIGURABLE_MODULES.includes(m));
 }
@@ -1305,7 +1305,7 @@ app.put('/api/config/modules', requireAdmin, async (req, res, next) => {
     if (!asked) return res.status(400).json({ error: 'Falta la lista de módulos ocultos.' });
     const hidden = CONFIGURABLE_MODULES.filter(m => asked.includes(m));
     await pool.query(
-      `INSERT INTO app_settings (key, value, updated_at) VALUES ('hidden_modules', $1::jsonb, NOW())
+      `INSERT INTO cd_app_config (key, value, updated_at) VALUES ('hidden_modules', $1::jsonb, NOW())
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
       [JSON.stringify(hidden)]
     );
