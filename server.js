@@ -47,6 +47,7 @@ if (process.env.NODE_ENV === 'production' && SESSION_SECRET === 'dev-only-change
 
 async function ensureDatabaseMigrations() {
   await pool.query(workspace.schema);
+  await pool.query("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
   await pool.query("ALTER TABLE cards ADD COLUMN IF NOT EXISTS whatsapp_lid_alias TEXT NOT NULL DEFAULT ''");
   await pool.query("CREATE INDEX IF NOT EXISTS idx_cards_whatsapp_lid_alias ON cards(whatsapp_lid_alias)");
   await pool.query("ALTER TABLE cards ADD COLUMN IF NOT EXISTS pauta_url TEXT NOT NULL DEFAULT ''");
@@ -1287,6 +1288,33 @@ cardAudit.register(app, pool, requireAuth);
 analisis.register(app, pool, requireAdmin);
 mcp.register(app, pool, { signSession, cookieName: COOKIE_NAME, port: PORT });
 
+// Módulos del menú que se pueden ocultar para todo el equipo desde /config.
+// Mientras nadie guarde una configuración, Inicio y Ventas quedan ocultos.
+const CONFIGURABLE_MODULES = ['inicio', 'cronograma', 'estadisticas', 'credenciales', 'analisis', 'calendario', 'ventas'];
+const DEFAULT_HIDDEN_MODULES = ['inicio', 'ventas'];
+
+async function hiddenModules() {
+  const { rows } = await pool.query("SELECT value FROM app_settings WHERE key = 'hidden_modules'");
+  if (!rows.length || !Array.isArray(rows[0].value)) return DEFAULT_HIDDEN_MODULES;
+  return rows[0].value.filter(m => CONFIGURABLE_MODULES.includes(m));
+}
+
+app.put('/api/config/modules', requireAdmin, async (req, res, next) => {
+  try {
+    const asked = Array.isArray(req.body?.hidden) ? req.body.hidden : null;
+    if (!asked) return res.status(400).json({ error: 'Falta la lista de módulos ocultos.' });
+    const hidden = CONFIGURABLE_MODULES.filter(m => asked.includes(m));
+    await pool.query(
+      `INSERT INTO app_settings (key, value, updated_at) VALUES ('hidden_modules', $1::jsonb, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+      [JSON.stringify(hidden)]
+    );
+    res.json({ hidden });
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.get('/api/bootstrap', requireAuth, async (req, res, next) => {
   try {
     const isAdmin = req.user.equipo === 'admin';
@@ -1304,6 +1332,7 @@ app.get('/api/bootstrap', requireAuth, async (req, res, next) => {
       events: await visibleEvents(req.user),
       notes: await visibleNotes(req.user),
       teams: allowedTeams(req.user),
+      hiddenModules: await hiddenModules(),
       clients: isAdmin ? await listClients() : [],
       clientsTrash: isAdmin ? await listTrashedClients() : [],
       libretaUrl: isAdmin ? (process.env.LIBRETA_URL || '') : '',

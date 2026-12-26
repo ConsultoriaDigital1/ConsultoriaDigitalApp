@@ -67,6 +67,7 @@ function syncWorkspaceNav() {
     const span = el.querySelector('span');
     if (span) span.textContent = label; else el.textContent = label.toUpperCase();
   });
+  if (typeof applyModuleVisibility === 'function') applyModuleVisibility();
 }
 
 function clearWorkspace() {
