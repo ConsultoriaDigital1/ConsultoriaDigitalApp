@@ -9451,24 +9451,27 @@
         box-shadow: none;
       }
       html[data-ui="lima"] #clientes-cbar::before { display: none; }
-      html[data-ui="lima"] #clientes-cbar > div:first-child { display: flex; flex-direction: column-reverse; gap: 0.3rem; }
+      /* Título y botones siempre en una sola fila: los botones no se parten y el título cede el espacio */
+      html[data-ui="lima"] #clientes-cbar > div:first-child { display: flex; flex-direction: column-reverse; gap: 0.3rem; flex: 1 1 0; min-width: 0; }
       html[data-ui="lima"] #clientes-cbar .cbar-title {
-        font: 800 2.4rem var(--font-lima);
+        font: 800 clamp(1.3rem, 2.35vw, 2.4rem) var(--font-lima);
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         letter-spacing: -0.04em;
         line-height: 1;
         color: var(--ink);
       }
-      html[data-ui="lima"] #clientes-cbar .cbar-sub { margin-top: 0; font-size: 0.78rem; font-weight: 600; color: #2f3a00; }
-      html[data-ui="lima"] #clientes-cbar .cbar-sub::before { background: var(--ink); box-shadow: none; }
+      html[data-ui="lima"] #clientes-cbar .cbar-sub { display: block; margin-top: 0; font-size: 0.78rem; font-weight: 600; color: #2f3a00; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      html[data-ui="lima"] #clientes-cbar .cbar-sub::before { display: inline-block; margin-right: 0.36rem; vertical-align: middle; background: var(--ink); box-shadow: none; }
       html[data-ui="lima"] #clientes-cbar .btn {
-        min-height: 2.6rem;
-        padding: 0 1.05rem;
+        min-height: 2.45rem;
+        padding: 0 0.9rem;
         border: 2px solid var(--ink);
         border-radius: 999px;
         background: transparent;
         color: var(--ink);
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 600;
         box-shadow: none;
       }
@@ -9481,8 +9484,37 @@
         color: var(--lime);
         box-shadow: none;
       }
-      html[data-ui="lima"] #clientes-cbar > div:last-child { flex: 1 1 0; min-width: 0; }
-      html[data-ui="lima"] #clientes-cbar select.btn { padding-right: 2rem; max-width: 100%; }
+      html[data-ui="lima"] #clientes-cbar > div:last-child { flex: 0 0 auto; flex-wrap: nowrap !important; margin-left: 0 !important; }
+      html[data-ui="lima"] #clientes-cbar .btn { flex: none; white-space: nowrap; }
+      html[data-ui="lima"] #clientes-cbar select.btn { padding-right: 2rem; width: auto; max-width: 11.5rem; }
+      /* Para que todo entre siempre en una fila, a medida que la pantalla se angosta: primero se
+         achican los botones, después Papelera y Trazabilidad quedan solo con el ícono y por último
+         "mis clientes" y "nueva tarjeta" también. Los cortes salen de medir el caso más ancho
+         (administrador, con el selector de usuarios y "Mostrando mis clientes"). */
+      @media (max-width: 1579px) {
+        html[data-ui="lima"] #clientes-cbar > div:last-child { gap: 0.35rem !important; }
+        html[data-ui="lima"] #clientes-cbar .btn { min-height: 2.3rem; padding: 0 0.7rem; font-size: 0.72rem; }
+        html[data-ui="lima"] #clientes-cbar select.btn { padding-right: 1.6rem; max-width: 9.5rem; }
+      }
+      @media (max-width: 1479px) {
+        html[data-ui="lima"] #clientes-cbar #btn-cards-trash,
+        html[data-ui="lima"] #clientes-cbar .btn[onclick="openCardAudit()"] { font-size: 0; gap: 0.3rem; padding: 0 0.7rem; }
+        html[data-ui="lima"] #clientes-cbar #btn-cards-trash svg,
+        html[data-ui="lima"] #clientes-cbar .btn[onclick="openCardAudit()"] svg { width: 1.05rem; height: 1.05rem; }
+        html[data-ui="lima"] #clientes-cbar #btn-cards-trash .trash-count { font-size: 0.62rem; }
+      }
+      @media (max-width: 1319px) {
+        html[data-ui="lima"] #clientes-cbar #btn-my-clients,
+        html[data-ui="lima"] #clientes-cbar #btn-new-card { font-size: 0; gap: 0; padding: 0 0.7rem; }
+        html[data-ui="lima"] #clientes-cbar #btn-my-clients svg,
+        html[data-ui="lima"] #clientes-cbar #btn-new-card svg { width: 1.05rem; height: 1.05rem; }
+      }
+      @media (max-width: 999px) {
+        html[data-ui="lima"] #clientes-cbar .cbar-title { font-size: 1rem; }
+        html[data-ui="lima"] #clientes-cbar > div:last-child { gap: 0.25rem !important; }
+        html[data-ui="lima"] #clientes-cbar .btn { padding: 0 0.5rem !important; }
+        html[data-ui="lima"] #clientes-cbar select.btn { padding-right: 1.4rem !important; max-width: 5.5rem; }
+      }
       html[data-ui="lima"] #clientes-cbar select.btn option { background: var(--ink); color: #ffffff; }
 
       /* Tablero */
@@ -9858,7 +9890,7 @@
                 <i class="ico-ph" data-ico="trash"></i> Papelera <span id="cards-trash-count" class="trash-count"
                   style="display:none"></span>
               </button>
-              <button type="button" class="btn btn-trash btn-sm" onclick="openCardAudit()"><i class="ico-ph" data-ico="history"></i> Trazabilidad</button>
+              <button type="button" class="btn btn-trash btn-sm" onclick="openCardAudit()" title="Ver la trazabilidad de las tarjetas"><i class="ico-ph" data-ico="history"></i> Trazabilidad</button>
               <button id="btn-my-clients" class="btn btn-trash btn-sm" onclick="toggleMyClients()"
                 title="Mostrar solo las tarjetas en las que sos miembro" aria-pressed="false">
                 <i class="ico-ph" data-ico="user"></i> Ver mis clientes
