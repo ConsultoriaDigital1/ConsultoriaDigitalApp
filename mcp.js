@@ -670,7 +670,7 @@ ${error ? `<p class="error">${esc(error)}</p>` : ''}
       description: 'Agrega tareas al checklist de una tarjeta, las marca como hechas / en progreso / pendientes, o las quita. Las tareas se identifican por id o por su texto.',
       inputSchema: {
         id: z.string().describe('Id de la tarjeta.'),
-        agregar: z.array(z.object({ texto: z.string().min(1), responsable: z.string().optional().describe('Id de la persona.') })).optional(),
+        agregar: z.array(z.object({ texto: z.string().min(1), responsable: z.string().optional().describe('Id de la persona. Si no se pasa, queda el responsable del cliente.') })).optional(),
         marcar: z.array(z.object({ tarea: z.string().describe('Id o texto de la tarea.'), estado: z.enum(['hecha', 'en_progreso', 'pendiente']) })).optional(),
         quitar: z.array(z.string()).optional().describe('Ids o textos de tareas a quitar.'),
       },
@@ -686,7 +686,7 @@ ${error ? `<p class="error">${esc(error)}</p>` : ''}
       };
       for (const m of a.marcar || []) { const i = encontrar(m.tarea); i.done = m.estado === 'hecha'; i.progress = m.estado === 'en_progreso'; }
       for (const q of a.quitar || []) { const i = encontrar(q); lista = lista.filter((x) => x !== i); }
-      for (const n of a.agregar || []) lista.push({ text: n.texto, done: false, progress: false, usuario: n.responsable || null });
+      for (const n of a.agregar || []) lista.push({ text: n.texto, done: false, progress: false, usuario: n.responsable || (c.usuarios || [])[0] || c.usuario || null });
       const r = await call('PUT', '/api/cards/' + encodeURIComponent(a.id), { ...cuerpoActual(c), checklist: lista });
       return { checklist: tarjetaCompleta(r.card, b.users).checklist };
     });

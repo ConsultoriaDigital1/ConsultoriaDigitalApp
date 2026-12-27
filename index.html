@@ -1568,20 +1568,6 @@
   background: rgba(251,146,60,0.12); border-radius: 999px;
   padding: 0.12rem 0.5rem;
 }
-.pend-filters {
-  display: flex; gap: 0.35rem; padding: 0 0.85rem 0.55rem; flex-shrink: 0;
-}
-.pend-filter {
-  flex: 1; background: transparent; border: 1px solid var(--border2);
-  color: var(--muted); font-size: 0.6rem; font-weight: 700;
-  padding: 0.3rem 0.4rem; border-radius: 999px; cursor: pointer;
-  transition: border-color 150ms, color 150ms, background 150ms;
-}
-.pend-filter:hover { color: var(--text-hi); }
-.pend-filter.active {
-  border-color: rgba(251,146,60,0.5); color: #fb923c;
-  background: rgba(251,146,60,0.08);
-}
 .pend-client-filter {
   position: relative; padding: 0 0.85rem 0.55rem; flex-shrink: 0;
 }
@@ -1601,17 +1587,16 @@
   padding: 0 0.85rem 0.65rem;
   flex-shrink: 0;
 }
-.pend-add-label {
-  color: var(--text-hi);
-  font-size: 0.62rem;
-  font-weight: 800;
-  margin-bottom: 0.35rem;
+.pend-add-form { display: grid; gap: 0.35rem; }
+.pend-add-form[hidden], .pend-add-btn[hidden] { display: none; }
+.pend-add-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.pend-add-cancel {
+  min-height: 30px; border: 1px solid var(--border2); border-radius: 8px;
+  background: transparent; color: var(--text-hi);
+  font-size: 0.62rem; font-weight: 700; cursor: pointer;
 }
-.pend-add-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.35rem;
-}
+.pend-client-select:disabled { opacity: 0.55; cursor: not-allowed; }
+.pend-item-user { font-weight: 700; color: var(--text-hi); }
 .pend-add-input {
   width: 100%;
   box-sizing: border-box;
@@ -1627,7 +1612,6 @@
 .pend-add-input:focus { border-color: rgba(251,146,60,0.55); }
 .pend-add-btn {
   width: 100%;
-  margin-top: 0.35rem;
   min-height: 30px;
   border: 1px solid rgba(251,146,60,0.35);
   border-radius: 8px;
@@ -9021,8 +9005,13 @@
       color: #f4b35e;
     }
 
-    #tab-clientes .pend-filters {
+    #tab-clientes .pend-client-filter {
       padding-top: 0.7rem;
+    }
+
+    #tab-clientes .pend-add-wrap {
+      padding-left: 0.72rem;
+      padding-right: 0.72rem;
     }
 
     #tab-clientes .pend-item {
@@ -9353,7 +9342,7 @@
     @media(max-width:700px) { .mobile-bottom-nav { display:flex; overflow-x:auto; overflow-y:hidden; justify-content:flex-start; }.mobile-nav-tab { flex:0 0 104px; } }
     @media(max-width:600px) { .ws-wrap { padding:16px; }.ws-home-grid { gap:10px; grid-auto-rows:minmax(170px,1fr); }.ws-home-card { padding:18px; min-height:170px; }.ws-home-card strong { font-size:19px; }.ws-home-card b { right:12px; top:12px; }.ws-form { grid-template-columns:1fr; }.ws-entry-grid { grid-template-columns:1fr; }.mobile-bottom-nav { overflow-x:auto; justify-content:flex-start; }.mobile-nav-tab { flex:0 0 104px; }.ws-toolbar label { width:100%; }.ws-toolbar select { flex:1; } }
 
-    .clientes-mobile-controls,.pend-mobile-add-toggle { display:none; }
+    .clientes-mobile-controls { display:none; }
     @media (max-width:700px) {
       #clientes-cbar { padding:.65rem .75rem; min-height:0; }
       #clientes-cbar .cbar-title { font-size:1rem; }
@@ -9389,17 +9378,12 @@
       #tab-clientes .kcard-check { flex-shrink:0; width:28px; height:28px; }
       #tab-clientes .kcard-ava { width:28px; height:28px; font-size:.6rem; }
       #tab-clientes .add-card-btn { min-height:calc(44px / var(--zoom)); }
-      .pend-mobile-add-toggle { display:block; margin:.5rem .72rem .75rem; min-height:calc(44px / var(--zoom)); padding:.4rem .65rem; border:1px solid var(--border2); border-radius:9px; background:var(--surface2); color:var(--text-hi); font:inherit; font-size:.75rem; font-weight:800; cursor:pointer; }
-      #kanban-board:not([data-mobile-add="true"]) .pend-add-wrap { display:none; }
-      #tab-clientes .pend-add-row { flex-direction:column; align-items:stretch; }
-      #tab-clientes .pend-add-row > * { width:100%; min-width:0; }
-      #tab-clientes .pend-client-select,#tab-clientes .pend-add-input,#tab-clientes .pend-add-btn { min-height:calc(44px / var(--zoom)); font-size:.75rem; }
+      #tab-clientes .pend-client-select,#tab-clientes .pend-add-input,#tab-clientes .pend-add-btn,#tab-clientes .pend-add-cancel { min-height:calc(44px / var(--zoom)); font-size:.75rem; }
       #tab-clientes .pend-item { padding:.75rem; grid-template-columns:28px minmax(0,1fr); }
       #tab-clientes .pend-item-check { width:24px; height:24px; }
       #tab-clientes .pend-item-text { font-size:.8rem; }
       #tab-clientes .pend-item-client { font-size:.68rem; overflow-wrap:anywhere; }
-      #tab-clientes .pend-filters { display:flex; flex-wrap:wrap; gap:.4rem; }
-      #tab-clientes .pend-filter,#tab-clientes .pend-progress-btn { min-height:calc(44px / var(--zoom)); font-size:.7rem; }
+      #tab-clientes .pend-progress-btn { min-height:calc(44px / var(--zoom)); font-size:.7rem; }
       #tab-clientes .agenda-head { flex-wrap:wrap; gap:.65rem; }
       #tab-clientes .agenda-item-title { white-space:normal; overflow-wrap:anywhere; font-size:.8rem; }
       #tab-clientes .agenda-item-meta { white-space:normal; font-size:.65rem; }
@@ -9595,7 +9579,13 @@
 
       /* Barra superior sobre el lima */
       html[data-ui="lima"] .topnav { background: transparent; border-bottom: 0; align-items: flex-start; padding: var(--rail-gap) var(--rail-gap) 0 0; }
-      html[data-ui="lima"] .topnav-right { min-height: 2.3rem; align-items: center; }
+      /* El perfil, los equipos y los botones del tablero comparten medidas (cambian con el ancho, más abajo) */
+      html[data-ui="lima"] { --btn-h: 2.45rem; --btn-px: 0.9rem; --btn-fs: 0.76rem; --btn-main-w: 8.6rem; }
+      html[data-ui="lima"] .topnav-right { min-height: var(--btn-h); align-items: center; }
+      html[data-ui="lima"] .user-pill,
+      html[data-ui="lima"] .global-whatsapp-btn { box-sizing: border-box; height: var(--btn-h); padding: 0 var(--btn-px); font-size: var(--btn-fs); }
+      html[data-ui="lima"] .user-pill,
+      html[data-ui="lima"] #clientes-cbar #btn-new-card { justify-content: center; min-width: var(--btn-main-w); }
       html[data-ui="lima"] .hamburger-btn span { background: var(--ink); }
       html[data-ui="lima"] .topnav-right { margin-left: auto; }
       html[data-ui="lima"] .user-pill,
@@ -9634,13 +9624,13 @@
       html[data-ui="lima"] #clientes-cbar .cbar-sub { display: block; margin-top: 0; font-size: 0.78rem; font-weight: 600; color: #2f3a00; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       html[data-ui="lima"] #clientes-cbar .cbar-sub::before { display: inline-block; margin-right: 0.36rem; vertical-align: middle; background: var(--ink); box-shadow: none; }
       html[data-ui="lima"] #clientes-cbar .btn {
-        min-height: 2.45rem;
-        padding: 0 0.9rem;
+        min-height: var(--btn-h);
+        padding: 0 var(--btn-px);
         border: 2px solid var(--ink);
         border-radius: 999px;
         background: transparent;
         color: var(--ink);
-        font-size: 0.76rem;
+        font-size: var(--btn-fs);
         font-weight: 600;
         box-shadow: none;
       }
@@ -9662,7 +9652,7 @@
          (administrador, con el selector de usuarios y "Mostrando mis clientes"). */
       @media (max-width: 1579px) {
         html[data-ui="lima"] #clientes-cbar > div:last-child { gap: 0.35rem !important; }
-        html[data-ui="lima"] #clientes-cbar .btn { min-height: 2.3rem; padding: 0 0.7rem; font-size: 0.72rem; }
+        html[data-ui="lima"] { --btn-h: 2.3rem; --btn-px: 0.7rem; --btn-fs: 0.72rem; --btn-main-w: 7.8rem; }
         html[data-ui="lima"] #clientes-cbar select.btn { padding-right: 1.6rem; max-width: 9.5rem; }
       }
       @media (max-width: 1479px) {
@@ -9674,7 +9664,8 @@
       }
       @media (max-width: 1319px) {
         html[data-ui="lima"] #clientes-cbar #btn-my-clients,
-        html[data-ui="lima"] #clientes-cbar #btn-new-card { font-size: 0; gap: 0; padding: 0 0.7rem; }
+        html[data-ui="lima"] #clientes-cbar #btn-new-card { font-size: 0; gap: 0; padding: 0 0.7rem; min-width: 0; }
+        html[data-ui="lima"] .user-pill { min-width: 0; }
         html[data-ui="lima"] #clientes-cbar #btn-my-clients svg,
         html[data-ui="lima"] #clientes-cbar #btn-new-card svg { width: 1.05rem; height: 1.05rem; }
       }
@@ -9725,7 +9716,6 @@
       html[data-ui="lima"] #tab-clientes .kcard:hover { background: var(--ink-3); border-color: transparent; box-shadow: none; }
       html[data-ui="lima"] #tab-clientes .add-card-btn { border-radius: 0.85rem; }
       /* Pendientes: el acento naranja pasa a lima */
-      html[data-ui="lima"] #tab-clientes .pend-filter.active,
       html[data-ui="lima"] #tab-clientes .pend-add-btn { background: var(--lime); border-color: var(--lime); color: var(--ink); }
       html[data-ui="lima"] #tab-clientes .pend-count { background: transparent; border: 0; color: var(--lime); font: 800 1.5rem var(--font-lima); line-height: 1; padding: 0; }
     }
@@ -9798,13 +9788,13 @@
       html[data-ui="lima"] .team-chip {
         display: inline-flex;
         align-items: center;
-        min-height: 2.3rem;
-        padding: 0 0.95rem;
+        min-height: var(--btn-h);
+        padding: 0 var(--btn-px);
         border: 2px solid var(--ink);
         border-radius: 999px;
         background: transparent;
         color: var(--ink);
-        font: 600 0.78rem var(--font-body);
+        font: 600 var(--btn-fs) var(--font-body);
         cursor: pointer;
         transition: background-color 150ms ease, color 150ms ease;
       }
@@ -10020,7 +10010,6 @@
       html[data-ui="lima"] #tab-clientes .agenda-item { border-radius: 12px; background: var(--ink-2); text-align: left; }
       html[data-ui="lima"] #tab-clientes .agenda-item-meta { display: block; margin-top: 3px; }
       html[data-ui="lima"] #tab-clientes .agenda-add-event { border-color: var(--lime); background: var(--lime); color: var(--ink); }
-      html[data-ui="lima"] #tab-clientes .pend-filter.active,
       html[data-ui="lima"] #tab-clientes .pend-add-btn { border-color: var(--lime); background: var(--lime); color: var(--ink); }
 
       html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col,
@@ -10030,6 +10019,23 @@
       html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
       html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .col-badge,
       html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-count { padding: 0.2rem 0.6rem; background: var(--lime); color: var(--ink); font-size: 1rem; }
+    }
+
+    /* ── Fondo del tablero de clientes: sin las luces celestes, con contraste real ── */
+    html[data-ui="lima"] #tab-clientes .clientes-body::before,
+    html[data-ui="lima"] #tab-clientes .clientes-body::after { display: none; }
+    #tab-clientes :is(.pend-client-select, .pend-add-input, .pend-add-btn, .pend-add-cancel, .pend-progress-btn) { font-family: inherit; }
+    #tab-clientes :is(.pend-client-select, .pend-add-input, .pend-add-btn, .pend-add-cancel) { min-height: 2.3rem; border-radius: 999px; font-size: 0.7rem; }
+    #tab-clientes .pend-add-input { padding: 0 0.8rem; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-client-select,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-add-input { background-color: #ffffff; }
+
+    /* Estilo Claro: el tablero apoya en una bandeja oscura, como el menú lateral */
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes #kanban-board.kanban-wrap { padding: 1rem; border-radius: 1.6rem; background: #262c33; scrollbar-color: #6b7580 transparent; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes :is(.kanban-col, .kanban-pendientes) { border-radius: 1.1rem; box-shadow: none; }
+
+    @media (max-width: 700px) {
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes #kanban-board.kanban-wrap { padding: 0.6rem; }
     }
   </style>
 </head>
@@ -14706,7 +14712,9 @@
       statisticsPeriodFilter.end = '';
       clientesMobileView = 'clientes';
       clientesMobileStatus = 'all';
-      clientesMobileAddOpen = false;
+      pendAddOpen = false;
+      pendAddText = '';
+      pendAddUserId = null;
       eventsCache = [];
       notesCache = { personal: null, teams: {} };
       noteSaveTimers = {};
@@ -14988,6 +14996,17 @@
       }).filter(Boolean);
     }
 
+    // Responsable por defecto de una tarea nueva: quien la carga si está asignado al cliente;
+    // si no, el primer asignado del cliente; y si el cliente no tiene a nadie, quien la carga.
+    // Siempre tiene que ser del equipo de la tarjeta (el servidor descarta al resto).
+    function defaultTaskUser(memberIds, team) {
+      const ids = new Set(getUsers().filter(u => !team || u.equipo === team).map(u => u.id));
+      const members = memberIds.filter(id => ids.has(id));
+      const me = currentUser ? currentUser.id : '';
+      if (members.includes(me)) return me;
+      return members[0] || (ids.has(me) ? me : '');
+    }
+
     function checklistStats(items) {
       const list = Array.isArray(items) ? items : [];
       const total = list.length;
@@ -15078,7 +15097,7 @@
       const input = $('checklist-new-text');
       const text = input ? input.value.trim() : '';
       if (!text) return;
-      modalChecklist = normalizeChecklist([...modalChecklist, { id: makeChecklistId(), text, done: false, progress: false, usuario: '' }]);
+      modalChecklist = normalizeChecklist([...modalChecklist, { id: makeChecklistId(), text, done: false, progress: false, usuario: defaultTaskUser(normalizeUserIds(modalUserIds), $('f-equipo') ? $('f-equipo').value : '') }]);
       if (input) input.value = '';
       checklistHideDone = false;
       renderChecklist();
@@ -15375,12 +15394,6 @@
 
     let clientesMobileView = 'clientes';
     let clientesMobileStatus = 'all';
-    let clientesMobileAddOpen = false;
-    function toggleClientesMobileAdd() {
-      clientesMobileAddOpen = !clientesMobileAddOpen;
-      syncClientesMobileUi();
-      if (clientesMobileAddOpen) $('pend-add-text').focus();
-    }
     function setClientesMobileView(view) {
       if (!['clientes', 'pendientes', 'agenda'].includes(view)) return;
       clientesMobileView = view;
@@ -15397,9 +15410,6 @@
       controls.hidden = activeTeam === 'admin' || cardsView === 'trash';
       $('kanban-board').dataset.mobileView = clientesMobileView;
       $('kanban-board').dataset.mobileStatus = clientesMobileStatus;
-      $('kanban-board').dataset.mobileAdd = String(clientesMobileAddOpen);
-      const addToggle = $('pend-mobile-add-toggle');
-      if (addToggle) addToggle.setAttribute('aria-expanded', String(clientesMobileAddOpen));
       controls.querySelectorAll('[data-client-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.clientView === clientesMobileView)));
       $('clientes-mobile-filters').hidden = clientesMobileView !== 'clientes';
       $('clientes-mobile-status').value = clientesMobileStatus;
@@ -15467,22 +15477,21 @@
       <span class="pend-title">Pendientes</span>
       <span class="pend-count" id="pend-count">0</span>
     </div>
-    <div class="pend-filters">
-      <button class="pend-filter${pendientesFilter === 'todos' ? ' active' : ''}" type="button" onclick="setPendientesFilter('todos')">Mis clientes</button>
-      <button class="pend-filter${pendientesFilter === 'mias' ? ' active' : ''}" type="button" onclick="setPendientesFilter('mias')">Asignadas a mí</button>
-    </div>
     <div class="pend-client-filter">
-      <select id="pend-client-select" class="pend-client-select" onchange="setPendientesClient(this.value)"></select>
+      <select id="pend-client-select" class="pend-client-select" aria-label="Filtrar pendientes por cliente" onchange="setPendientesClient(this.value)"></select>
     </div>
-    <button type="button" id="pend-mobile-add-toggle" class="pend-mobile-add-toggle" aria-controls="pend-add-wrap" aria-expanded="${clientesMobileAddOpen}" onclick="toggleClientesMobileAdd()">+ Agregar a checklist</button>
-    <div class="pend-add-wrap" id="pend-add-wrap">
-      <div class="pend-add-label">Agregar a checklist</div>
-      <div class="pend-add-row">
-        <select id="pend-add-client-select" class="pend-client-select" onchange="setPendAddClient(this.value)"></select>
-        <input id="pend-add-text" class="pend-add-input" type="text" maxlength="500"
-          placeholder="Nueva tarea..." onkeydown="onPendAddKey(event)" />
-      </div>
-      <button id="pend-add-btn" class="pend-add-btn" type="button" onclick="addPendienteChecklist()">+ Agregar tarea</button>
+    <div class="pend-add-wrap">
+      <button type="button" id="pend-add-toggle" class="pend-add-btn" aria-controls="pend-add-form" onclick="togglePendAdd(true)">+ Agregar tarea</button>
+      <form id="pend-add-form" class="pend-add-form" onsubmit="event.preventDefault(); addPendienteChecklist()" onkeydown="if(event.key==='Escape') togglePendAdd(false)">
+        <select id="pend-add-client-select" class="pend-client-select" aria-label="Cliente" onchange="setPendAddClient(this.value)"></select>
+        <input id="pend-add-text" class="pend-add-input" type="text" maxlength="500" aria-label="Tarea"
+          placeholder="Nueva tarea..." oninput="pendAddText = this.value" />
+        <select id="pend-add-user-select" class="pend-client-select" aria-label="Responsable" onchange="pendAddUserId = this.value"></select>
+        <div class="pend-add-actions">
+          <button class="pend-add-cancel" type="button" onclick="togglePendAdd(false)">Cancelar</button>
+          <button id="pend-add-btn" class="pend-add-btn" type="submit">Guardar</button>
+        </div>
+      </form>
     </div>
     <div class="pend-list" id="pend-list"></div>
     <span class="kanban-resize-handle" tabindex="0" data-resize-key="pendientes" title="Arrastrá para cambiar el ancho (doble clic para restablecer)"></span>`;
@@ -15506,6 +15515,7 @@
     <div class="agenda-list" id="agenda-list"></div>
     <span class="kanban-resize-handle" tabindex="0" data-resize-key="agenda" title="Arrastrá para cambiar el ancho (doble clic para restablecer)"></span>`;
       board.appendChild(agendaPanel);
+      syncPendAdd();
       renderPendientesList();
       renderClientesAgenda();
       setupKanbanResizers();
@@ -15632,18 +15642,9 @@
     /* ─────────────────────────────────────────
        PANEL PENDIENTES
     ───────────────────────────────────────── */
-    let pendientesFilter = localStorage.getItem('pendientesFilter') === 'mias' ? 'mias' : 'todos';
     let pendientesClientId = localStorage.getItem('pendientesClientId') || '';
     const pendDoneTimers = new Map(); // "cardId::itemId" -> { timeout, deadline }
     let pendTickTimer = null;
-
-    function setPendientesFilter(filter) {
-      pendientesFilter = filter === 'mias' ? 'mias' : 'todos';
-      localStorage.setItem('pendientesFilter', pendientesFilter);
-      document.querySelectorAll('#pendientes-panel .pend-filter').forEach((b, i) =>
-        b.classList.toggle('active', (i === 0 ? 'todos' : 'mias') === pendientesFilter));
-      renderPendientesList();
-    }
 
     function setPendientesClient(clientId) {
       pendientesClientId = clientId || '';
@@ -15653,6 +15654,41 @@
 
     let pendAddClientId = localStorage.getItem('pendAddClientId') || '';
     let pendAddBusy = false;
+    let pendAddOpen = false;
+    let pendAddText = '';
+    let pendAddUserId = null; // null = todavía no se eligió: va el responsable por defecto
+
+    function togglePendAdd(open) {
+      pendAddOpen = open;
+      pendAddUserId = null;
+      if (open && pendientesClientId) setPendAddClient(pendientesClientId);
+      if (!open) pendAddText = '';
+      syncPendAdd();
+      if (open) $(pendAddClientId ? 'pend-add-text' : 'pend-add-client-select').focus();
+      else $('pend-add-toggle').focus();
+    }
+
+    // El tablero se redibuja seguido: el formulario se rearma con lo que ya se había escrito.
+    function syncPendAdd() {
+      const form = $('pend-add-form');
+      if (!form) return;
+      form.hidden = !pendAddOpen;
+      $('pend-add-toggle').hidden = pendAddOpen;
+      $('pend-add-text').value = pendAddText;
+      renderPendAddClientSelect();
+    }
+
+    function renderPendAddUserSelect() {
+      const select = $('pend-add-user-select');
+      if (!select) return;
+      const card = getCards().find(item => item.id === pendAddClientId);
+      const users = card ? getUsers().filter(u => u.equipo === card.equipo) : [];
+      const chosen = !card ? '' : (pendAddUserId === null ? defaultTaskUser(cardUserIds(card), card.equipo) : pendAddUserId);
+      select.disabled = !card;
+      select.innerHTML = `<option value="">${card ? 'Sin asignar' : 'Responsable'}</option>` + users.map(u =>
+        `<option value="${esc(u.id)}">${esc(userFullName(u))}</option>`).join('');
+      select.value = chosen;
+    }
 
     function pendienteAssignableCards() {
       let cards = getCards().filter(c => c.equipo !== 'ventas' && !c.deletedAt);
@@ -15669,18 +15705,14 @@
         `<option value="${esc(card.id)}"${card.id === pendAddClientId ? ' selected' : ''}>${esc(clientName(card))}</option>`
       ).join('');
       select.value = pendAddClientId;
+      renderPendAddUserSelect();
     }
 
     function setPendAddClient(clientId) {
       pendAddClientId = clientId || '';
       localStorage.setItem('pendAddClientId', pendAddClientId);
-    }
-
-    function onPendAddKey(event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        addPendienteChecklist();
-      }
+      pendAddUserId = null;
+      renderPendAddUserSelect();
     }
 
     async function addPendienteChecklist() {
@@ -15690,12 +15722,13 @@
       const card = getCards().find(item => item.id === pendAddClientId);
       if (!card) { toast('Seleccioná un cliente.', 'error'); return; }
       if (!text) { toast('Escribí una tarea para la checklist.', 'error'); return; }
+      const usuario = $('pend-add-user-select').value;
       const button = $('pend-add-btn');
       pendAddBusy = true;
       if (button) { button.disabled = true; button.textContent = 'Guardando...'; }
       const checklist = normalizeChecklist([
         ...normalizeChecklist(card.checklist),
-        { id: makeChecklistId(), text, done: false, progress: false, usuario: currentUser ? currentUser.id : '' },
+        { id: makeChecklistId(), text, done: false, progress: false, usuario },
       ]);
       try {
         const saved = await api('/api/cards/' + card.id, {
@@ -15703,18 +15736,20 @@
           body: JSON.stringify({ ...card, checklist }),
         });
         replaceCard(saved.card);
-        if (input) input.value = '';
+        pendAddOpen = false;
+        pendAddText = '';
+        pendAddUserId = null;
         renderBoard();
         toast('Tarea agregada a la checklist de ' + clientName(card), 'success');
       } catch (err) {
         toast(err.message || 'No se pudo agregar la tarea.', 'error');
       } finally {
         pendAddBusy = false;
-        if (button) { button.disabled = false; button.textContent = '+ Agregar tarea'; }
+        if (button) { button.disabled = false; button.textContent = 'Guardar'; }
       }
     }
 
-    // Clientes (tarjetas) que tienen al menos un pendiente según el filtro actual,
+    // Clientes (tarjetas) con al menos un pendiente mío (de mis clientes o asignado a mí),
     // ignorando la selección de cliente. Devuelve [{ id, name }] ordenado por nombre.
     function pendienteClientOptions() {
       if (!currentUser) return [];
@@ -15726,7 +15761,7 @@
         const member = cardUserIds(card).includes(uid);
         const hasPend = normalizeChecklist(card.checklist).some(item => {
           if (item.done) return false;
-          return pendientesFilter === 'mias' ? item.usuario === uid : member;
+          return member || item.usuario === uid;
         });
         if (hasPend) opts.push({ id: card.id, name: card.nf || card.rs || 'Sin nombre' });
       });
@@ -15758,7 +15793,7 @@
         const member = cardUserIds(card).includes(uid);
         normalizeChecklist(card.checklist).forEach(item => {
           if (item.done) return;
-          if (pendientesFilter === 'mias' ? item.usuario !== uid : !member) return;
+          if (!member && item.usuario !== uid) return;
           out.push({ card, item });
         });
       });
@@ -15828,12 +15863,14 @@
       if (!entries.length) {
         const emptyMsg = pendientesClientId
           ? 'Este cliente no tiene pendientes 🎉'
-          : (pendientesFilter === 'mias' ? 'No tenés tareas asignadas pendientes 🎉' : 'Sin pendientes en tus clientes 🎉');
+          : 'Sin pendientes en tus clientes 🎉';
         list.innerHTML = `<div class="pend-empty">${emptyMsg}</div>`;
         initPendSortable();
         return;
       }
+      const usersById = new Map(getUsers().map(u => [u.id, u]));
       list.innerHTML = entries.map(({ card, item }) => {
+        const owner = usersById.get(item.usuario);
         const key = card.id + '::' + item.id;
         const pending = pendDoneTimers.get(key);
         const secs = pending ? Math.max(1, Math.ceil((pending.deadline - Date.now()) / 1000)) : 0;
@@ -15843,7 +15880,7 @@
           onchange="${pending ? `undoPendienteDone('${esc(card.id)}','${esc(item.id)}')` : `markPendienteDone('${esc(card.id)}','${esc(item.id)}')`}" />
         <div>
           <div class="pend-item-text${item.progress && !pending ? ' progress' : ''}">${esc(item.text)}</div>
-          <div class="pend-item-client">${esc(card.nf || card.rs || 'Sin nombre')}</div>
+          <div class="pend-item-client">${esc(card.nf || card.rs || 'Sin nombre')} · <span class="pend-item-user">${owner ? esc(userFullName(owner)) : 'Sin responsable'}</span></div>
           ${pending
             ? `<button class="pend-undo-btn" type="button" onclick="undoPendienteDone('${esc(card.id)}','${esc(item.id)}')">Deshacer (${secs})</button>`
             : `<button class="pend-progress-btn${item.progress ? ' active' : ''}" type="button" onclick="togglePendienteProgress('${esc(card.id)}','${esc(item.id)}')" title="${item.progress ? 'Quitar de en proceso' : 'Marcar en proceso'}" aria-pressed="${item.progress ? 'true' : 'false'}">En proceso</button>`}
