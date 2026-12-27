@@ -582,6 +582,10 @@
       line-height: 1.5;
     }
 
+    #reset-submit[hidden] {
+      display: none;
+    }
+
     .form-error {
       color: var(--danger);
       font-size: 0.77rem;
@@ -7088,14 +7092,90 @@
     /* ═══════════════════════════════════════════
    NOTAS
    ═══════════════════════════════════════════ */
+    /* Ventana de notas: ocupa casi toda la pantalla y difumina lo de atrás */
+    #notas-overlay {
+      padding: 2.5rem;
+      z-index: 600; /* por encima de la barra inferior del celular */
+      background: rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    #notas-overlay .modal {
+      max-width: none;
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+    }
+
     .notas-wrap {
       flex: 1;
+      min-height: 0;
       padding: 1.2rem 1.4rem;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      display: flex;
       gap: 1.1rem;
-      align-content: start;
+    }
+
+    .notas-wrap .note-panel {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Las notas propias son las principales */
+    .notas-wrap .note-panel:first-child {
+      flex-grow: 1.7;
+    }
+
+    .notas-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font: 600 0.78rem var(--font-body);
+      transition: all 150ms ease;
+    }
+
+    /* Misma altura que el botón de usuario, que la toma de su foto */
+    .notas-btn::before {
+      content: '';
+      height: 22px;
+      margin-right: -0.42rem;
+    }
+
+    .notas-btn:hover {
+      background: var(--surface3);
+      color: var(--text-hi);
+    }
+
+    @media (max-width: 900px) {
+      #notas-overlay {
+        padding: 0.6rem;
+      }
+
+      .notas-wrap {
+        flex-direction: column;
+        overflow-y: auto;
+      }
+
+      .notas-wrap .note-panel,
+      .notas-wrap .note-panel:first-child {
+        flex: none;
+        min-height: 380px;
+      }
+
+      .notas-btn {
+        padding: 0.35rem;
+      }
+
+      .notas-btn span {
+        display: none;
+      }
     }
 
     .note-panel {
@@ -9141,7 +9221,6 @@
       }
 
       #tab-calendario .cbar,
-      #tab-notas .cbar,
       #tab-talentos .cbar {
         min-height: 62px;
       }
@@ -9520,6 +9599,7 @@
       html[data-ui="lima"] .hamburger-btn span { background: var(--ink); }
       html[data-ui="lima"] .topnav-right { margin-left: auto; }
       html[data-ui="lima"] .user-pill,
+      html[data-ui="lima"] .notas-btn,
       html[data-ui="lima"] .global-whatsapp-btn { background: var(--ink); border-color: var(--ink); color: #ffffff; }
       html[data-ui="lima"] .upill-ava { background: var(--lime); color: var(--ink); }
 
@@ -9845,6 +9925,7 @@
       html[data-ui="lima"] .hamburger-btn span { background: #ffffff; }
       html[data-ui="lima"] .topnav-right { margin-left: auto; gap: 8px; }
       html[data-ui="lima"] .global-whatsapp-btn { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ink); color: #ffffff; }
+      html[data-ui="lima"] .notas-btn { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ink); color: #ffffff; }
       html[data-ui="lima"] .user-pill { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ink); }
 
       /* Menú de abajo */
@@ -9987,6 +10068,30 @@
     </form>
   </div>
 
+  <!-- Restaurar la contraseña con el link que manda un administrador (/restablecer#token) -->
+  <dialog id="reset-dialog" class="reauth-dialog" aria-labelledby="reset-title" oncancel="event.preventDefault()">
+    <form onsubmit="event.preventDefault();submitReset()">
+      <h2 id="reset-title">Restaurar contraseña</h2>
+      <p id="reset-text">Revisando el link…</p>
+      <div id="reset-fields" hidden>
+        <input id="reset-user" class="sr-only" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly />
+        <div class="form-group">
+          <label class="form-label" for="reset-new">Contraseña nueva</label>
+          <input id="reset-new" class="form-input" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reset-repeat">Repetir contraseña nueva</label>
+          <input id="reset-repeat" class="form-input" type="password" autocomplete="new-password" />
+        </div>
+      </div>
+      <div id="reset-err" class="form-error" role="alert" style="display:none"></div>
+      <div class="reauth-actions">
+        <button type="button" class="btn btn-ghost" onclick="location.replace('/')">Ir al ingreso</button>
+        <button type="submit" class="btn btn-primary" id="reset-submit" hidden>Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Reingreso sin perder el trabajo cuando la sesión vence -->
   <dialog id="reauth-dialog" class="reauth-dialog" aria-labelledby="reauth-title" oncancel="event.preventDefault()">
     <form onsubmit="event.preventDefault();submitReauth()">
@@ -10049,6 +10154,9 @@
           <span id="global-whatsapp-btn-text">WhatsApp</span>
           <span class="btn-dot"></span>
         </button>
+        <button type="button" class="notas-btn" onclick="openNotas()" title="Mis notas" aria-label="Abrir mis notas">
+          <i class="ico-ph" data-ico="book"></i><span>Notas</span>
+        </button>
         <div class="user-pill" id="user-pill" onclick="toggleDD()">
           <div class="upill-ava" id="pill-ava"></div>
           <span id="pill-name"></span>
@@ -10063,7 +10171,8 @@
         <div class="dd-email" id="dd-email"></div>
       </div>
       <button class="dd-item" onclick="openProfileModal()"><i class="ico-ph" data-ico="user"></i> Mi perfil</button>
-      <button class="dd-item" onclick="switchTab('notas')"><i class="ico-ph" data-ico="book"></i> Notas</button>
+      <button class="dd-item" onclick="openPasswordModal()"><i class="ico-ph" data-ico="lock"></i> Cambiar contraseña</button>
+      <button class="dd-item" onclick="openNotas()"><i class="ico-ph" data-ico="book"></i> Notas</button>
       <button class="dd-item" onclick="switchTab('talentos')"><i class="ico-ph" data-ico="users"></i> Equipo</button>
       <div class="dd-ui">
         <span class="dd-ui-label">Estilo de la interfaz</span>
@@ -10228,17 +10337,6 @@
             <div class="cal-grid" id="cal-header"></div>
             <div class="cal-grid" id="cal-body" style="margin-top:0.32rem"></div>
           </div>
-        </div>
-
-        <!-- ── NOTAS TAB ── -->
-        <div id="tab-notas" class="tab-panel">
-          <div class="cbar">
-            <div>
-              <div class="cbar-title">Notas</div>
-              <div class="cbar-sub" id="notas-sub">Notas privadas y del equipo</div>
-            </div>
-          </div>
-          <div class="notas-wrap" id="notas-wrap"></div>
         </div>
 
         <!-- ── TALENTOS TAB ── -->
@@ -10869,15 +10967,56 @@
           <label class="form-label">Apellido</label>
           <input id="pf-apellido" class="form-input" type="text" />
         </div>
-        <div class="form-group">
-          <label class="form-label">Nueva contraseña (opcional)</label>
-          <input id="pf-pass" class="form-input" type="password" placeholder="Dejar vacío para no cambiar" />
-        </div>
       </div>
       <div class="modal-foot">
         <button class="btn btn-ghost btn-sm" onclick="closeProfileModal()">Cancelar</button>
         <button class="btn btn-primary btn-sm" onclick="saveProfile()">Guardar cambios</button>
       </div>
+    </div>
+  </div>
+
+  <!-- CAMBIAR CONTRASEÑA -->
+  <div id="password-overlay" class="overlay" onclick="if (event.target === this) closePasswordModal()">
+    <form class="modal" style="max-width:400px" role="dialog" aria-modal="true" aria-labelledby="password-title"
+      onsubmit="event.preventDefault(); savePassword()">
+      <div class="modal-head">
+        <span class="modal-head-title" id="password-title">Cambiar contraseña</span>
+        <button type="button" class="modal-close" onclick="closePasswordModal()" aria-label="Cerrar"><i class="ico-ph" data-ico="x"></i></button>
+      </div>
+      <div style="padding:1.2rem 1.4rem;display:flex;flex-direction:column;gap:0.85rem">
+        <input id="pw-user" class="sr-only" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly />
+        <div class="form-group">
+          <label class="form-label" for="pw-current">Contraseña actual</label>
+          <input id="pw-current" class="form-input" type="password" autocomplete="current-password" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pw-new">Contraseña nueva</label>
+          <input id="pw-new" class="form-input" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pw-repeat">Repetir contraseña nueva</label>
+          <input id="pw-repeat" class="form-input" type="password" autocomplete="new-password" />
+        </div>
+        <div id="pw-err" class="form-error" role="alert" style="display:none"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closePasswordModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="pw-submit">Cambiar contraseña</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- NOTAS -->
+  <div id="notas-overlay" class="overlay" onclick="if (event.target === this) closeNotas()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notas-title">
+      <div class="modal-head">
+        <div style="flex:1">
+          <div class="modal-head-title" id="notas-title">Mis notas</div>
+          <div class="note-sub" id="notas-sub"></div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeNotas()" aria-label="Cerrar notas"><i class="ico-ph" data-ico="x"></i></button>
+      </div>
+      <div class="notas-wrap" id="notas-wrap"></div>
     </div>
   </div>
 
@@ -11089,10 +11228,19 @@
           <label class="form-label">Usuario</label>
           <input id="eu-username" class="form-input" type="text" placeholder="usuario" autocomplete="username" />
         </div>
-        <div class="form-group">
+        <div class="form-group" id="eu-pass-group">
           <label class="form-label">Nueva contrasena <span style="color:var(--muted);font-weight:400">(dejar en blanco
               para no cambiar)</span></label>
           <input id="eu-pass" class="form-input" type="password" placeholder="Minimo 6 caracteres" />
+          <button type="button" class="btn btn-ghost btn-sm" id="eu-link-btn" style="margin-top:0.6rem" onclick="createResetLink()">Generar link para restaurarla</button>
+          <div id="eu-link-box" hidden style="margin-top:0.6rem">
+            <input id="eu-link" class="form-input" type="text" readonly aria-label="Link para restaurar la contraseña" onclick="this.select()" />
+            <div class="profile-photo-actions" style="margin-top:0.45rem">
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyResetLink()">Copiar link</button>
+              <a class="btn btn-ghost btn-sm" id="eu-link-wa" style="text-decoration:none" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+            </div>
+            <p style="margin-top:0.45rem;font-size:0.7rem;color:var(--muted)">Sirve una sola vez. Si generás otro, este deja de funcionar.</p>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">Equipo</label>
@@ -14606,7 +14754,6 @@
       if (location.pathname === '/config') openConfigDialog();
       // Enlace directo: app.consultoriadigital.io/#analisis abre la pestaña Análisis (solo admin).
       if (location.hash === '#analisis' && isAdmin()) switchTab('analisis');
-      if (activeTab === 'notas') renderNotas();
       renderTalentos();
     }
 
@@ -15129,7 +15276,6 @@
         renderBoard();
       }
       if (tab === 'calendario') renderCalendar();
-      if (tab === 'notas') renderNotas();
       if (tab === 'talentos') renderTalentos();
       if (tab === 'ventas') {
         activeTeam = 'ventas';
@@ -15188,7 +15334,6 @@
       if (newCardBtn) newCardBtn.style.display = team === 'admin' ? 'none' : '';
       renderBoard();
       if (activeTab === 'calendario') renderCalendar();
-      if (activeTab === 'notas') renderNotas();
       if (activeTab === 'talentos') renderTalentos();
       if (team === 'marketing') switchTab('inicio');
       else if (['inicio', 'cronograma', 'estadisticas'].includes(activeTab)) switchTab('clientes');
@@ -18941,7 +19086,6 @@
       $('prof-team').textContent = TEAMS[u.equipo] || u.equipo;
       $('pf-nombre').value = u.nombre || '';
       $('pf-apellido').value = u.apellido || '';
-      $('pf-pass').value = '';
       $('pf-avatar').value = '';
       openOverlay('profile-overlay');
       closeDD();
@@ -18993,12 +19137,11 @@
     async function saveProfile() {
       const nombre = $('pf-nombre').value.trim();
       const apellido = $('pf-apellido').value.trim();
-      const pass = $('pf-pass').value;
       if (!nombre) { toast('El nombre no puede estar vacío', 'error'); return; }
       try {
         const data = await api('/api/profile', {
           method: 'PATCH',
-          body: JSON.stringify({ nombre, apellido, password: pass, avatarImage: profileAvatarImage }),
+          body: JSON.stringify({ nombre, apellido, avatarImage: profileAvatarImage }),
         });
         currentUser = data.user;
         const idx = usersCache.findIndex(u => u.id === currentUser.id);
@@ -19008,6 +19151,52 @@
         toast('Perfil actualizado', 'success');
       } catch (err) {
         toast(err.message, 'error');
+      }
+    }
+
+    /* ─────────────────────────────────────────
+       CAMBIAR CONTRASEÑA
+    ───────────────────────────────────────── */
+    function clearPasswordForm() {
+      ['pw-current', 'pw-new', 'pw-repeat'].forEach(id => { $(id).value = ''; });
+      hideErr('pw-err');
+    }
+
+    function openPasswordModal() {
+      clearPasswordForm();
+      $('pw-user').value = currentUser.username || '';
+      openOverlay('password-overlay');
+      closeDD();
+      $('pw-current').focus();
+    }
+
+    function closePasswordModal() {
+      clearPasswordForm();
+      closeOverlay('password-overlay');
+    }
+
+    async function savePassword() {
+      const currentPassword = $('pw-current').value;
+      const newPassword = $('pw-new').value;
+      const repeatPassword = $('pw-repeat').value;
+      const fail = (msg, id) => { showErr('pw-err', msg); $(id).focus(); };
+      if (!currentPassword) return fail('Escribí tu contraseña actual.', 'pw-current');
+      if (newPassword.length < 6) return fail('La contraseña nueva tiene que tener al menos 6 caracteres.', 'pw-new');
+      if (newPassword !== repeatPassword) return fail('Las contraseñas nuevas no coinciden.', 'pw-repeat');
+      hideErr('pw-err');
+      const btn = $('pw-submit');
+      btn.disabled = true;
+      try {
+        await api('/api/profile/password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword, repeatPassword }),
+        });
+        closePasswordModal();
+        toast('Contraseña actualizada', 'success');
+      } catch (err) {
+        showErr('pw-err', err.message);
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -19541,11 +19730,11 @@
     function noteDefs() {
       const team = noteTeam();
       const defs = [
-        { scope: 'personal', team: '', title: 'Privadas', sub: 'Solo las ves vos', placeholder: 'Escribi tus notas personales...' },
+        { scope: 'personal', team: '', title: 'Privadas', sub: 'Solo las ves vos', placeholder: 'Escribí tus notas personales...' },
         { scope: 'team', team, title: 'Equipo', sub: TEAMS[team] || team, placeholder: 'Notas compartidas del equipo...' },
       ];
       if (isAdmin()) {
-        defs.push({ scope: 'admin', team: '', title: 'Administracion', sub: 'Solo administradores', placeholder: 'Notas internas de administracion...' });
+        defs.push({ scope: 'admin', team: '', title: 'Administración', sub: 'Solo administradores', placeholder: 'Notas internas de administración...' });
       }
       return defs;
     }
@@ -19590,13 +19779,29 @@
       }).join('');
     }
 
+    function openNotas() {
+      closeDD();
+      renderNotas();
+      openOverlay('notas-overlay');
+      const ta = $(noteDomId('personal', ''));
+      if (ta) ta.focus();
+    }
+
+    function closeNotas() { closeOverlay('notas-overlay'); }
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if ($('notas-overlay').classList.contains('open')) closeNotas();
+      if ($('password-overlay').classList.contains('open')) closePasswordModal();
+    });
+
     function renderNotas() {
       const wrap = $('notas-wrap');
       if (!wrap) return;
       const defs = noteDefs();
       const team = noteTeam();
       $('notas-sub').textContent = isAdmin()
-        ? 'Privadas, ' + (TEAMS[team] || team) + ' y administracion'
+        ? (team === 'admin' ? 'Privadas y de administración' : 'Privadas, ' + (TEAMS[team] || team) + ' y administración')
         : 'Privadas y ' + (TEAMS[team] || team);
       const TEAM_ACCENT = { marketing: '#60a5fa', desarrollo: '#4ade80' };
       const SCOPE_ACCENT = { personal: '#e7ff4f', admin: '#f5cd47' };
@@ -19747,6 +19952,8 @@
       if (dot) { dot.classList.add('saving'); dot.classList.remove('error'); }
       if (st) st.textContent = 'Guardando...';
       if (cc && el) cc.textContent = el.value.length + ' car.';
+      // Al cache enseguida: si la ventana se cierra y se reabre antes de guardar, el texto no se pierde.
+      if (el && scope === 'personal') notesCache.personal = { ...notesCache.personal, scope, content: el.value };
       clearTimeout(noteSaveTimers[key]);
       noteSaveTimers[key] = setTimeout(() => saveNote(scope, team), 700);
     }
@@ -19916,11 +20123,46 @@
       $('eu-apellido').value = u.apellido || '';
       $('eu-username').value = u.username;
       $('eu-pass').value = '';
+      $('eu-link').value = '';
+      $('eu-link-box').hidden = true;
+      // La propia se cambia solo desde "Cambiar contraseña", que pide la actual.
+      $('eu-pass-group').style.display = u.id === currentUser.id ? 'none' : '';
       $('eu-equipo').value = u.equipo;
       syncTeamSelect('eu-equipo');
       hideErr('eu-err');
       openOverlay('edit-user-overlay');
       $('eu-nombre').focus();
+    }
+
+    async function createResetLink() {
+      const id = $('eu-id').value;
+      const btn = $('eu-link-btn');
+      btn.disabled = true;
+      try {
+        const { token } = await api(`/api/users/${id}/reset-link`, { method: 'POST' });
+        if ($('eu-id').value !== id) return;
+        // El token va después del #: el navegador no lo manda al servidor ni queda en los registros.
+        const link = location.origin + '/restablecer#' + token;
+        const nombre = (getUsers().find(u => u.id === id) || {}).nombre || '';
+        $('eu-link').value = link;
+        $('eu-link-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Hola ${nombre}, con este link podés restaurar tu contraseña de Consultoría Digital. Sirve una sola vez: ${link}`);
+        $('eu-link-box').hidden = false;
+        hideErr('eu-err');
+      } catch (err) {
+        showErr('eu-err', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function copyResetLink() {
+      try {
+        await navigator.clipboard.writeText($('eu-link').value);
+        toast('Link copiado', 'success');
+      } catch (_err) {
+        $('eu-link').select();
+        toast('No se pudo copiar solo: copialo con Ctrl+C', 'error');
+      }
     }
 
     function closeEditUserModal() { closeOverlay('edit-user-overlay'); }
@@ -21082,11 +21324,71 @@
       }
     });
 
+    // ── Pantalla del link para restaurar la contraseña ──
+    let resetToken = '';
+
+    async function resetRequest(path, body) {
+      const res = await fetchWithRetry(path, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }, false);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo completar. Probá de nuevo.');
+      return data;
+    }
+
+    async function openResetScreen() {
+      resetToken = location.hash.slice(1);
+      $('reset-dialog').showModal();
+      try {
+        const user = await resetRequest('/api/auth/reset/check', { token: resetToken });
+        $('reset-user').value = user.username;
+        $('reset-text').textContent = `Hola ${user.nombre}. Elegí tu contraseña nueva para el usuario "${user.username}".`;
+        $('reset-fields').hidden = false;
+        $('reset-submit').hidden = false;
+        $('reset-new').focus();
+      } catch (err) {
+        $('reset-text').textContent = err.message;
+      }
+    }
+
+    async function submitReset() {
+      const newPassword = $('reset-new').value;
+      const repeatPassword = $('reset-repeat').value;
+      if (newPassword.length < 6) { showErr('reset-err', 'La contraseña nueva tiene que tener al menos 6 caracteres.'); return; }
+      if (newPassword !== repeatPassword) { showErr('reset-err', 'Las contraseñas nuevas no coinciden.'); return; }
+      hideErr('reset-err');
+      const btn = $('reset-submit');
+      btn.disabled = true;
+      try {
+        const { username } = await resetRequest('/api/auth/reset', { token: resetToken, newPassword, repeatPassword });
+        resetToken = '';
+        history.replaceState(null, '', '/');
+        $('reset-dialog').close();
+        $('li-username').value = username;
+        $('li-pass').value = '';
+        toast('Contraseña actualizada. Ya podés ingresar.', 'success');
+      } catch (err) {
+        showErr('reset-err', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     (async function boot() {
       $('li-remember').checked = rememberPref();
       loginScene.init();
       hydrateIcons();
       watchDateTimeFields();
+      if (location.pathname === '/restablecer') {
+        $('login-screen').style.display = '';
+        $('app').style.display = 'none';
+        loginScene.open();
+        openResetScreen();
+        return;
+      }
       try {
         await loadAppData();
         startApp();

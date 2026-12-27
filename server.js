@@ -48,6 +48,8 @@ if (process.env.NODE_ENV === 'production' && SESSION_SECRET === 'dev-only-change
 async function ensureDatabaseMigrations() {
   await pool.query(workspace.schema);
   await pool.query("CREATE TABLE IF NOT EXISTS cd_app_config (key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+  // Links para restaurar la contraseña: uno por usuario, se guarda solo el hash del token.
+  await pool.query("CREATE TABLE IF NOT EXISTS cd_password_resets (user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, token_hash TEXT NOT NULL UNIQUE, created_by TEXT NOT NULL DEFAULT '', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
   await pool.query("ALTER TABLE cards ADD COLUMN IF NOT EXISTS whatsapp_lid_alias TEXT NOT NULL DEFAULT ''");
   await pool.query("CREATE INDEX IF NOT EXISTS idx_cards_whatsapp_lid_alias ON cards(whatsapp_lid_alias)");
   await pool.query("ALTER TABLE cards ADD COLUMN IF NOT EXISTS pauta_url TEXT NOT NULL DEFAULT ''");
@@ -1273,6 +1275,58 @@ app.post('/api/auth/login', async (req, res, next) => {
 });
 
 
+// ── Restaurar la contraseña con un link de un solo uso (lo genera un admin) ──
+const RESET_LINK_INVALID = 'Este link ya se usó o no es válido. Pedí uno nuevo a un administrador.';
+const hashResetToken = token => crypto.createHash('sha256').update(String(token || '')).digest('hex');
+
+async function findResetUser(req, res) {
+  const attemptsKey = 'reset:' + (req.ip || req.socket.remoteAddress || 'unknown');
+  if (loginRateLimited(attemptsKey)) {
+    res.status(429).json({ error: 'Demasiados intentos. Probá de nuevo en unos minutos.' });
+    return null;
+  }
+  const { rows } = await pool.query(
+    'SELECT u.id, u.username, u.nombre FROM cd_password_resets r JOIN users u ON u.id = r.user_id WHERE r.token_hash = $1',
+    [hashResetToken(req.body.token)]
+  );
+  if (rows.length) return rows[0];
+  recordLoginFailure(attemptsKey);
+  res.status(400).json({ error: RESET_LINK_INVALID });
+  return null;
+}
+
+// Solo consulta de quién es el link: abrirlo no lo gasta.
+app.post('/api/auth/reset/check', async (req, res, next) => {
+  try {
+    const user = await findResetUser(req, res);
+    if (user) res.json({ username: user.username, nombre: user.nombre });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post('/api/auth/reset', async (req, res, next) => {
+  try {
+    const user = await findResetUser(req, res);
+    if (!user) return;
+    const password = String(req.body.newPassword || '');
+    if (password.length < 6) return res.status(400).json({ error: 'La contraseña nueva tiene que tener al menos 6 caracteres.' });
+    if (password !== String(req.body.repeatPassword || '')) return res.status(400).json({ error: 'Las contraseñas nuevas no coinciden.' });
+    // Gastar el link y cambiar la contraseña en una sola sentencia: dos pedidos a la vez no lo usan dos veces.
+    const { rows } = await pool.query(
+      `WITH used AS (DELETE FROM cd_password_resets WHERE token_hash = $1 RETURNING user_id)
+       UPDATE users SET password_hash = $2, updated_at = NOW() FROM used WHERE users.id = used.user_id
+       RETURNING users.username`,
+      [hashResetToken(req.body.token), await bcrypt.hash(password, 12)]
+    );
+    if (!rows.length) return res.status(400).json({ error: RESET_LINK_INVALID });
+    clearSessionCookie(res);
+    res.json({ username: rows[0].username });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Latido del frontend: mantiene viva la sesion y avisa temprano si vencio.
 app.get('/api/auth/ping', requireAuth, (req, res) => {
   res.json({ ok: true, userId: req.user.id });
@@ -2175,26 +2229,52 @@ app.patch('/api/profile', requireAuth, async (req, res, next) => {
 
     const nombre = String(req.body.nombre || '').trim();
     const apellido = String(req.body.apellido || '').trim();
-    const password = String(req.body.password || '');
+    // La contraseña se cambia solo por /api/profile/password, que exige la actual.
+    if (req.body.password) return res.status(400).json({ error: 'La contraseña se cambia desde "Cambiar contraseña", en el menú de usuario.' });
     const avatarImage = cleanAvatarImage(req.body.avatarImage ?? req.user.avatar_image);
     if (!nombre) return res.status(400).json({ error: 'El nombre no puede estar vacio.' });
 
-    if (password) {
-      if (password.length < 6) return res.status(400).json({ error: 'Contrasena minimo 6 caracteres.' });
-      const passwordHash = await bcrypt.hash(password, 12);
-      await pool.query(
-        'UPDATE users SET nombre = $1, apellido = $2, password_hash = $3, avatar_image = $4, updated_at = NOW() WHERE id = $5',
-        [nombre, apellido, passwordHash, avatarImage, req.user.id]
-      );
-    } else {
-      await pool.query(
-        'UPDATE users SET nombre = $1, apellido = $2, avatar_image = $3, updated_at = NOW() WHERE id = $4',
-        [nombre, apellido, avatarImage, req.user.id]
-      );
-    }
+    await pool.query(
+      'UPDATE users SET nombre = $1, apellido = $2, avatar_image = $3, updated_at = NOW() WHERE id = $4',
+      [nombre, apellido, avatarImage, req.user.id]
+    );
 
     const updated = await getUserById(req.user.id);
     res.json({ user: userDTO(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Cambio de la contraseña propia: siempre con la actual y la nueva dos veces.
+// Los errores van con 400 y no 401: el frontend toma el 401 como sesión vencida.
+app.post('/api/profile/password', requireAuth, async (req, res, next) => {
+  try {
+    const attemptsKey = 'password:' + req.user.id;
+    if (loginRateLimited(attemptsKey)) {
+      return res.status(429).json({ error: 'Demasiados intentos. Probá de nuevo en unos minutos.' });
+    }
+    const current = String(req.body.currentPassword || '');
+    const password = String(req.body.newPassword || '');
+    const repeat = String(req.body.repeatPassword || '');
+    if (!current || !password || !repeat) return res.status(400).json({ error: 'Completá los tres campos.' });
+    if (password.length < 6) return res.status(400).json({ error: 'La contraseña nueva tiene que tener al menos 6 caracteres.' });
+    if (password !== repeat) return res.status(400).json({ error: 'Las contraseñas nuevas no coinciden.' });
+
+    const user = await getUserById(req.user.id);
+    if (!user || !(await bcrypt.compare(current, user.password_hash))) {
+      recordLoginFailure(attemptsKey);
+      return res.status(400).json({ error: 'La contraseña actual no es correcta.' });
+    }
+    if (password === current) return res.status(400).json({ error: 'La contraseña nueva tiene que ser distinta de la actual.' });
+
+    await pool.query(
+      'UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2',
+      [await bcrypt.hash(password, 12), user.id]
+    );
+    await pool.query('DELETE FROM cd_password_resets WHERE user_id = $1', [user.id]);
+    loginAttempts.delete(attemptsKey);
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }
@@ -2224,6 +2304,25 @@ app.post('/api/users', requireAuth, async (req, res, next) => {
   }
 });
 
+// Genera el link para restaurar la contraseña de otro usuario. Uno nuevo anula el anterior.
+app.post('/api/users/:id/reset-link', requireAuth, async (req, res, next) => {
+  try {
+    if (!isAdmin(req.user)) return res.status(403).json({ error: 'Solo administradores pueden generar el link.' });
+    if (req.params.id === req.user.id) return res.status(400).json({ error: 'Tu contraseña se cambia desde "Cambiar contraseña", en el menú de usuario.' });
+    const user = await getUserById(req.params.id);
+    if (!user) return res.status(404).json({ error: 'Usuario no encontrado.' });
+    const token = crypto.randomBytes(32).toString('base64url');
+    await pool.query(
+      `INSERT INTO cd_password_resets (user_id, token_hash, created_by) VALUES ($1, $2, $3)
+       ON CONFLICT (user_id) DO UPDATE SET token_hash = EXCLUDED.token_hash, created_by = EXCLUDED.created_by, created_at = NOW()`,
+      [user.id, hashResetToken(token), req.user.id]
+    );
+    res.json({ token });
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.patch('/api/users/:id', requireAuth, async (req, res, next) => {
   try {
     if (!isAdmin(req.user)) return res.status(403).json({ error: 'Solo administradores pueden editar usuarios.' });
@@ -2234,6 +2333,8 @@ app.patch('/api/users/:id', requireAuth, async (req, res, next) => {
     const equipo = cleanTeam(req.body.equipo);
     const password = req.body.password ? String(req.body.password) : null;
     if (!nombre || !username || !equipo) return res.status(400).json({ error: 'Completa todos los campos.' });
+    // Ni siquiera un admin cambia su propia contraseña sin escribir la actual.
+    if (password && id === req.user.id) return res.status(400).json({ error: 'Tu contraseña se cambia desde "Cambiar contraseña", en el menú de usuario.' });
     if (password && password.length < 6) return res.status(400).json({ error: 'Contrasena minimo 6 caracteres.' });
     const values = [id, nombre, apellido, username, equipo];
     const sets = ['nombre=$2', 'apellido=$3', 'username=$4', 'equipo=$5', 'updated_at=NOW()'];
@@ -2243,6 +2344,7 @@ app.patch('/api/users/:id', requireAuth, async (req, res, next) => {
       values
     );
     if (!rows.length) return res.status(404).json({ error: 'Usuario no encontrado.' });
+    if (password) await pool.query('DELETE FROM cd_password_resets WHERE user_id = $1', [id]);
     res.json({ user: userDTO(rows[0]) });
   } catch (err) {
     if (err.code === '23505') return res.status(409).json({ error: 'Ya existe una cuenta con ese usuario.' });
