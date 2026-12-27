@@ -1209,69 +1209,247 @@
       background-repeat: no-repeat;
     }
 
-    /* ─── DROPDOWN ─── */
+    /* ─── DROPDOWN (menú de usuario) ─── */
     .dropdown {
+      --dd-bg: #14181c;
+      --dd-card: #242a30;
+      --dd-hi: #ffffff;
+      --dd-text: #c3ccd5;
+      --dd-muted: #8a96a3;
+      --dd-line: rgba(255, 255, 255, 0.09);
+      --dd-danger: #f87168;
       position: absolute;
-      top: calc(var(--topnav-h) + 6px);
-      right: 0.75rem;
-      background: var(--surface2);
-      border-radius: var(--r-md);
-      box-shadow: var(--shadow-lg);
-      border: 1px solid var(--border2);
-      padding: 0.35rem;
-      min-width: 200px;
+      top: calc(var(--topnav-h) + 0.45rem);
+      right: 1rem;
+      width: min(17.5rem, calc(100% - 2rem));
+      padding: 0.6rem;
+      border: 1px solid var(--dd-line);
+      border-radius: 1.3rem;
+      background: var(--dd-bg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
       z-index: 500;
       display: none;
     }
 
+    html[data-tone="claro"] .dropdown {
+      --dd-bg: #ffffff;
+      --dd-card: #f1f2ea;
+      --dd-hi: #14181c;
+      --dd-text: #3a4149;
+      --dd-muted: #5b6470;
+      --dd-line: rgba(20, 24, 28, 0.12);
+      --dd-danger: #c2382e;
+      box-shadow: 0 24px 60px rgba(20, 24, 28, 0.2);
+    }
+
     .dropdown.open {
       display: block;
+      transform-origin: top right;
+      animation: ddIn 170ms cubic-bezier(.2, .9, .3, 1) both;
+    }
+
+    @keyframes ddIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dropdown.open {
+        animation: none;
+      }
     }
 
     .dd-head {
-      padding: 0.6rem 0.75rem 0.55rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.6rem 0.9rem;
+    }
+
+    .dd-ava {
+      display: grid;
+      place-content: center;
+      width: 2.7rem;
+      height: 2.7rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--lime) center / cover no-repeat;
+      color: #14181c;
+      font: 800 0.85rem var(--font-body);
+    }
+
+    .dd-id {
+      flex: 1;
+      min-width: 0;
     }
 
     .dd-name {
-      font-weight: 700;
-      color: var(--text-hi);
-      font-size: 0.88rem;
+      overflow: hidden;
+      font: 700 0.95rem var(--font-lima, var(--font-disp));
+      letter-spacing: -0.02em;
+      color: var(--dd-hi);
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
     .dd-email {
-      font-size: 0.7rem;
-      color: var(--muted);
+      margin-top: 0.1rem;
+      font-size: 0.74rem;
+      color: var(--dd-muted);
+    }
+
+    .dd-team {
+      flex-shrink: 0;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: var(--dd-card);
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--dd-text);
+    }
+
+    .dd-team:empty {
+      display: none;
+    }
+
+    .dd-group,
+    .dd-ui {
+      border-radius: 1rem;
+      background: var(--dd-card);
+    }
+
+    .dd-group {
+      display: grid;
+      gap: 0.1rem;
+      padding: 0.35rem;
     }
 
     .dd-item {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 0.75rem;
-      border-radius: var(--r-sm);
-      font-size: 0.82rem;
-      color: var(--text);
-      cursor: pointer;
-      transition: background 150ms ease;
-      border: none;
-      background: none;
+      gap: 0.7rem;
       width: 100%;
+      padding: 0.45rem 0.6rem 0.45rem 0.45rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: none;
+      color: var(--dd-hi);
+      font: 700 0.84rem var(--font-body);
       text-align: left;
+      cursor: pointer;
+      transition: background 140ms ease;
+    }
+
+    .dd-item .ico {
+      box-sizing: content-box;
+      width: 1rem;
+      height: 1rem;
+      padding: 0.45rem;
+      border-radius: 0.6rem;
+      background: var(--dd-bg);
+      color: var(--dd-text);
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .dd-item::after {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      margin: 0 0.2rem 0 auto;
+      border-top: 2px solid var(--dd-muted);
+      border-right: 2px solid var(--dd-muted);
+      opacity: 0;
+      transform: translateX(-0.3rem) rotate(45deg);
+      transition: opacity 140ms ease, transform 140ms ease;
     }
 
     .dd-item:hover {
-      background: var(--surface3);
-      color: var(--text-hi);
+      background: var(--dd-bg);
+    }
+
+    .dd-item:hover .ico {
+      background: var(--lime);
+      color: #14181c;
+    }
+
+    .dd-item:hover::after {
+      opacity: 1;
+      transform: rotate(45deg);
+    }
+
+    .dd-ui {
+      margin-top: 0.5rem;
+      padding: 0.8rem 0.7rem 0.7rem;
+    }
+
+    .dd-ui-label {
+      display: block;
+      margin: 0 0.15rem 0.55rem;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--dd-muted);
+    }
+
+    .dd-ui-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.2rem;
+      padding: 0.2rem;
+      border-radius: 999px;
+      background: var(--dd-bg);
+    }
+
+    .dd-ui-opts button {
+      height: 2.1rem;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--dd-text);
+      font: 700 0.76rem var(--font-body);
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .dd-ui-opts button:hover {
+      color: var(--dd-hi);
+    }
+
+    .dd-ui-opts button[aria-pressed="true"] {
+      background: var(--lime);
+      color: #14181c;
     }
 
     .dd-item.danger {
-      color: var(--danger);
+      margin-top: 0.5rem;
+      padding-left: 0.8rem;
+      color: var(--dd-danger);
+    }
+
+    .dd-item.danger .ico {
+      background: rgba(248, 113, 104, 0.14);
+      color: inherit;
     }
 
     .dd-item.danger:hover {
-      background: rgba(248, 113, 104, 0.15);
+      background: rgba(248, 113, 104, 0.12);
+    }
+
+    .dd-item.danger:hover .ico {
+      background: var(--dd-danger);
+      color: #ffffff;
+    }
+
+    .dd-item.danger::after {
+      display: none;
     }
 
     /* ─── MAIN LAYOUT ─── */
@@ -5168,70 +5346,6 @@
       flex-shrink: 0;
     }
 
-    /* Footer con todas las opciones en una fila, al pie del panel */
-    .card-view-footer {
-      order: -1;
-      margin: 0 0 0.8rem;
-      padding: 0.25rem 0 0.75rem;
-      border-top: none;
-      border-bottom: 1px solid var(--border2);
-      display: flex;
-      gap: 0.32rem;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .card-view-footer .trello-action {
-      min-height: 34px;
-      padding: 0.42rem 0.72rem;
-      border-radius: 10px;
-      border-color: rgba(166, 197, 226, 0.2);
-      background: linear-gradient(135deg, rgba(87, 157, 255, 0.12), rgba(166, 197, 226, 0.04));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
-      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
-    }
-
-    .card-view-footer .trello-action:hover {
-      transform: translateY(-1px);
-      border-color: var(--team-accent-line, rgba(87, 157, 255, 0.48));
-      background: linear-gradient(135deg, rgba(87, 157, 255, 0.22), rgba(166, 197, 226, 0.08));
-      box-shadow: 0 7px 16px rgba(0, 0, 0, 0.18);
-    }
-
-    .card-view-footer .trello-action::before {
-      color: var(--team-accent, #78a9ff);
-      font-size: 0.78rem;
-      line-height: 1;
-    }
-
-    .card-view-footer .trello-action[data-view-btn="members"]::before { content: '◉'; }
-    .card-view-footer .trello-action[data-view-btn="checklist"]::before { content: '✓'; }
-    .card-view-footer .trello-action[data-view-btn="details"]::before { content: '⌁'; }
-    .card-view-footer .trello-action[data-view-btn="attachments"]::before { content: '↗'; }
-    .card-view-footer #banner-upload-btn::before { content: '▣'; }
-    .card-view-footer #banner-remove-btn::before { content: '×'; }
-    .card-view-footer .trello-action:not([data-view-btn])::before { content: '◷'; }
-
-    .banner-size-hint {
-      color: var(--muted);
-      font-size: 0.65rem;
-    }
-
-    .card-view-footer .trello-action.view-on {
-      background: var(--surface3);
-      color: var(--text-hi);
-      border-color: var(--border2);
-    }
-
-    .card-view-footer .trello-action.is-active,
-    .card-view-footer .trello-action.has-due {
-      color: var(--success);
-    }
-
-    .card-view-footer .trello-action.has-pauta {
-      color: var(--lime);
-    }
-
     .card-detail-activity {
       background: #161a1d;
       border-left: 1px solid var(--border);
@@ -6058,6 +6172,10 @@
       border-radius: inherit;
       background: #579dff;
       transition: width 150ms ease;
+    }
+
+    .checklist-progress-bar.is-complete {
+      background: var(--success);
     }
 
     .checklist-items {
@@ -9366,12 +9484,6 @@
    Fondo lima, paneles negros redondeados y menú en barra lateral.
    En celular el menú baja a una barra flotante (bloque de 700px, más abajo).
    ═══════════════════════════════════════════ */
-    .dd-ui { padding: 0.45rem 0.7rem 0.55rem; }
-    .dd-ui-label { display: block; font-size: 0.62rem; font-weight: 700; color: var(--muted); margin-bottom: 0.35rem; }
-    .dd-ui-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--border); }
-    .dd-ui-opts button { border: 0; border-radius: 7px; padding: 0.4rem 0.3rem; background: transparent; color: var(--text); font: 600 0.7rem var(--font-body); cursor: pointer; }
-    .dd-ui-opts button:hover { color: var(--text-hi); }
-    .dd-ui-opts button[aria-pressed="true"] { background: var(--lime); color: #14181c; }
 
     html[data-ui="lima"] {
       --ink: #14181c;
@@ -9982,6 +10094,447 @@
     @media (max-width: 700px) {
       html[data-ui="lima"][data-tone="claro"] #tab-clientes #kanban-board.kanban-wrap { padding: 0.6rem; }
     }
+
+    /* ═══════════════════════════════════════════
+   VENTANA DE LA TARJETA DE CLIENTE (equipos) — estilo Lima / Claro
+   La clase .cd-v2 la pone applyCardView(); las tarjetas de Ventas conservan su ventana propia.
+   ═══════════════════════════════════════════ */
+    .card-eyebrow,
+    .checklist-summary,
+    .card-save-hint,
+    .cover-menu-btn .ico,
+    .cover-menu-label,
+    .checklist-item-progress > span { display: none; }
+    .card-view-footer { display: flex; }
+
+    #card-overlay:has(.cd-v2) {
+      padding: 1.6rem;
+      background: rgba(10, 12, 14, 0.5);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    #card-overlay .cd-v2 {
+      --cd-bg: #14181c;
+      --cd-card: #242a30;
+      --cd-card-hi: #2e353c;
+      --cd-line: rgba(255, 255, 255, 0.09);
+      --cd-line-hi: rgba(255, 255, 255, 0.24);
+      --cd-text: #c3ccd5;
+      --cd-hi: #ffffff;
+      --cd-muted: #8a96a3;
+      --cd-focus: var(--lime);
+      --cd-focus-ring: rgba(231, 255, 79, 0.16);
+      --cd-soft-bg: rgba(231, 255, 79, 0.13);
+      --cd-soft-text: var(--lime);
+      --cd-bar: var(--lime);
+      --cd-done: #4bce97;
+      --cd-warn: #f5b941;
+      --cd-warn-bg: rgba(245, 185, 65, 0.16);
+      --cd-danger: #f87168;
+      --cd-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c3ccd5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      color-scheme: dark;
+      width: 100%;
+      max-width: 96rem;
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      border: 0;
+      border-radius: 1.6rem;
+      background: var(--cd-bg);
+      color: var(--cd-text);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-tone="claro"] #card-overlay .cd-v2 {
+      --cd-bg: #ffffff;
+      --cd-card: #f1f2ea;
+      --cd-card-hi: #e2e5d8;
+      --cd-line: rgba(20, 24, 28, 0.12);
+      --cd-line-hi: rgba(20, 24, 28, 0.34);
+      --cd-text: #3a4149;
+      --cd-hi: #14181c;
+      --cd-muted: #5b6470;
+      --cd-focus: #14181c;
+      --cd-focus-ring: rgba(20, 24, 28, 0.1);
+      --cd-soft-bg: var(--lime);
+      --cd-soft-text: #14181c;
+      --cd-bar: #14181c;
+      --cd-done: #17804c;
+      --cd-warn: #8a5200;
+      --cd-warn-bg: #fbe7c0;
+      --cd-danger: #c2382e;
+      --cd-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a4149' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      color-scheme: light;
+      box-shadow: 0 30px 80px rgba(20, 24, 28, 0.28);
+    }
+
+    /* Barra de arriba y portada */
+    #card-overlay .cd-v2 .card-cover-strip { height: auto; border-bottom: 0; transition: none; }
+    #card-overlay .cd-v2 .card-cover-strip:not(.show) { background-color: transparent !important; background-image: none !important; }
+    #card-overlay .cd-v2 .card-cover-strip.show { height: 6rem; margin: 0.6rem 0.6rem 0; border-radius: 1.1rem; }
+    #card-overlay .cd-v2 .card-detail-topbar { height: auto; padding: 1.1rem 1.2rem 0 2.2rem; gap: 0.6rem; border: 0; }
+    #card-overlay .cd-v2 .card-cover-strip.show .card-detail-topbar { padding: 0.7rem 0.7rem 0 1rem; }
+    #card-overlay .cd-v2 .card-eyebrow { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .card-cover-strip.show .card-eyebrow { padding: 0.4rem 0.8rem; border-radius: 999px; background: rgba(20, 24, 28, 0.78); color: #ffffff; }
+    #card-overlay .cd-v2 .card-window-actions { gap: 0.45rem; }
+    #card-overlay .cd-v2 .card-icon-btn {
+      width: auto;
+      min-width: 2.3rem;
+      height: 2.3rem;
+      padding: 0 0.85rem;
+      gap: 0.45rem;
+      border-radius: 999px;
+      background: var(--cd-card);
+      color: var(--cd-hi);
+      font: 700 0.76rem var(--font-body);
+      transition: background 140ms ease, color 140ms ease;
+    }
+    #card-overlay .cd-v2 .card-icon-btn.modal-close { width: 2.3rem; padding: 0; }
+    #card-overlay .cd-v2 .card-icon-btn .ico { display: block; width: 1rem; height: 1rem; }
+    #card-overlay .cd-v2 .cover-menu-label { display: inline; }
+    #card-overlay .cd-v2 .cover-menu-dots { display: none; }
+    #card-overlay .cd-v2 .card-icon-btn:hover { background: var(--lime); color: #14181c; }
+    #card-overlay .cd-v2 .card-cover-strip.show .card-icon-btn { background: rgba(20, 24, 28, 0.78); color: #ffffff; }
+    #card-overlay .cd-v2 .card-cover-strip.show .card-icon-btn:hover { background: var(--lime); color: #14181c; }
+    #card-overlay .cd-v2 .cover-menu { top: calc(100% + 0.5rem); right: 0; width: 15.5rem; padding: 0.8rem; border: 1px solid var(--cd-line); border-radius: 1rem; background: var(--cd-card); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32); }
+    #card-overlay .cd-v2 .cover-menu-actions { gap: 0.4rem; margin-bottom: 0.7rem; }
+    #card-overlay .cd-v2 .cover-menu .color-picker { gap: 0.4rem; }
+    #card-overlay .cd-v2 .cp-swatch,
+    #card-overlay .cd-v2 .cp-none { width: 1.9rem; height: 1.9rem; border-radius: 50%; }
+    #card-overlay .cd-v2 .cp-swatch:hover,
+    #card-overlay .cd-v2 .cp-swatch.sel { transform: scale(1.1); }
+    #card-overlay .cd-v2 .cp-swatch.sel { border-color: var(--cd-hi); }
+
+    /* Botones */
+    #card-overlay .cd-v2 .btn,
+    #card-overlay .cd-v2 .btn-sm { min-height: 2.3rem; padding: 0 1.05rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; box-shadow: none; transform: none; }
+    #card-overlay .cd-v2 .btn-primary { background: var(--lime); color: #14181c; }
+    #card-overlay .cd-v2 .btn-primary:hover { background: #f1ff8f; }
+    #card-overlay .cd-v2 .btn-ghost { border: 1px solid var(--cd-line-hi); background: transparent; color: var(--cd-hi); }
+    #card-overlay .cd-v2 .btn-ghost:hover { background: var(--cd-card-hi); }
+
+    /* Distribución */
+    #card-overlay .cd-v2 .card-detail-shell { grid-template-columns: minmax(0, 1fr) clamp(21rem, 30%, 28rem); }
+    #card-overlay .cd-v2 .card-detail-main { padding: 0 2rem 1.6rem 2.2rem; scrollbar-width: thin; scrollbar-color: var(--cd-card-hi) transparent; }
+
+    /* Título */
+    #card-overlay .cd-v2 .card-title-check,
+    #card-overlay .cd-v2 .more-actions-wrap { display: none; }
+    #card-overlay .cd-v2 .card-title-row { gap: 0; margin: 0.5rem 0 1rem; }
+    #card-overlay .cd-v2 .card-title-input {
+      min-height: 2.9rem;
+      margin-left: -0.6rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.85rem;
+      font: 800 2.1rem/1.15 var(--font-lima, var(--font-disp));
+      letter-spacing: -0.035em;
+      color: var(--cd-hi);
+    }
+    #card-overlay .cd-v2 .card-title-input::placeholder { color: var(--cd-muted); opacity: 0.7; }
+    #card-overlay .cd-v2 .card-title-input:hover,
+    #card-overlay .cd-v2 .card-title-input:focus { border-color: transparent; background: var(--cd-card); }
+
+    /* Ficha: estado, equipo, miembros, vencimiento */
+    #card-overlay .cd-v2 .card-props { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2.2rem; margin: 0 0 1.3rem; padding: 1.05rem 1.3rem 1.15rem; border-radius: 1.2rem; background: var(--cd-card); }
+    #card-overlay .cd-v2 .card-prop { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
+    #card-overlay .cd-v2 .card-prop-label { margin: 0; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.09em; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .card-status-select,
+    #card-overlay .cd-v2 .card-select,
+    #card-overlay .cd-v2 .card-prop .trello-action {
+      height: 2.3rem;
+      min-height: 0;
+      width: auto;
+      padding: 0 0.95rem;
+      border: 1px solid var(--cd-line);
+      border-radius: 999px;
+      background-color: var(--cd-bg);
+      color: var(--cd-hi);
+      font: 700 0.78rem var(--font-body);
+      box-shadow: none;
+      transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+    #card-overlay .cd-v2 .card-status-select,
+    #card-overlay .cd-v2 .card-select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 2.1rem;
+      background-image: var(--cd-chevron);
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 0.8rem;
+      cursor: pointer;
+    }
+    #card-overlay .cd-v2 :is(.card-status-select, .card-select, .checklist-user-select, .form-select) option { background: var(--cd-card); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .card-status-select:hover,
+    #card-overlay .cd-v2 .card-select:hover,
+    #card-overlay .cd-v2 .card-prop .trello-action:hover { border-color: var(--cd-line-hi); transform: none; }
+    #card-overlay .cd-v2 .card-status-wrap { display: inline-flex; align-self: flex-start; }
+    #card-overlay .cd-v2 .card-status-wrap::after { display: none; }
+    #card-overlay .cd-v2 .card-status-wrap::before { content: ''; position: absolute; left: 0.95rem; top: 50%; width: 0.55rem; height: 0.55rem; margin-top: -0.275rem; border-radius: 50%; background: #9fb0c0; pointer-events: none; }
+    #card-overlay .cd-v2 .card-status-wrap[data-status="en_proceso"]::before { background: var(--cd-warn); }
+    #card-overlay .cd-v2 .card-status-wrap[data-status="finalizado"]::before { background: var(--cd-done); }
+    #card-overlay .cd-v2 .card-status-select { padding-left: 2.1rem; }
+    #card-overlay .cd-v2 .card-prop .trello-action { gap: 0.5rem; }
+    #card-overlay .cd-v2 .card-prop .trello-action .ico { width: 0.95rem; height: 0.95rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .card-prop .trello-action:is(.has-due, .has-pauta) { border-color: transparent; background-color: var(--cd-soft-bg); color: var(--cd-soft-text); }
+    #card-overlay .cd-v2 .card-prop .trello-action:is(.has-due, .has-pauta) .ico { color: inherit; }
+    #card-overlay .cd-v2 .members-picker { min-height: 2.3rem; gap: 0.5rem; }
+    #card-overlay .cd-v2 .members-assigned { flex-wrap: nowrap; gap: 0; padding-left: 0.45rem; }
+    #card-overlay .cd-v2 .member-avatar,
+    #card-overlay .cd-v2 .member-add-btn { width: 2.3rem; height: 2.3rem; font-size: 0.72rem; }
+    #card-overlay .cd-v2 .members-assigned .member-avatar { margin-left: -0.45rem; border: 2px solid var(--cd-card); }
+    #card-overlay .cd-v2 .member-empty { margin-left: -0.45rem; font-size: 0.78rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .member-add-btn { border: 1.5px dashed var(--cd-line-hi); background: transparent; color: var(--cd-text); font-size: 1.1rem; transition: background 140ms ease, color 140ms ease, border-color 140ms ease; }
+    #card-overlay .cd-v2 .member-add-btn:hover { border-style: solid; border-color: var(--lime); background: var(--lime); color: #14181c; }
+    #card-overlay .cd-v2 .members-popover { top: 2.8rem; width: min(21rem, calc(100vw - 3rem)); padding: 0.9rem; border: 1px solid var(--cd-line-hi); border-radius: 1.1rem; background: var(--cd-bg); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32); color: var(--cd-text); }
+    #card-overlay .cd-v2 .members-popover-head { margin-bottom: 0.7rem; font: 700 0.9rem var(--font-lima, var(--font-disp)); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .members-search { padding: 0.6rem 0.8rem; border: 1px solid var(--cd-line); border-radius: 0.75rem; background: var(--cd-card); font-size: 0.8rem; color: var(--cd-hi); }
+    #card-overlay .cd-v2 .members-search:focus { border-color: var(--cd-focus); }
+    #card-overlay .cd-v2 .members-list-title { margin: 0.7rem 0 0.35rem; font-size: 0.62rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .member-row { grid-template-columns: 2rem minmax(0, 1fr) 1.5rem; min-height: 2.7rem; padding: 0.3rem 0.45rem; border-radius: 0.7rem; font: 700 0.8rem var(--font-body); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .member-row:hover { background: var(--cd-card); }
+    #card-overlay .cd-v2 .members-popover-close { display: grid; place-content: center; top: -0.2rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .members-popover-close:hover { background: var(--cd-card); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .members-popover-close .ico { width: 0.9rem; height: 0.9rem; }
+    #card-overlay .cd-v2 .member-row-remove { font-size: 0.8rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .member-row .member-avatar { width: 2rem; height: 2rem; border: 0; }
+    #card-overlay .cd-v2 .members-popover .checklist-empty { font-size: 0.76rem; color: var(--cd-muted); }
+
+    /* Pestañas */
+    #card-overlay .cd-v2 .card-view-footer { position: sticky; top: 0; z-index: 6; margin: 0 0 0.6rem; padding: 0.4rem 0 0.7rem; border: 0; background: var(--cd-bg); }
+    #card-overlay .cd-v2 .card-tabs { display: inline-flex; max-width: 100%; gap: 0.2rem; padding: 0.3rem; overflow-x: auto; border-radius: 999px; background: var(--cd-card); scrollbar-width: none; }
+    #card-overlay .cd-v2 .card-tabs .trello-action {
+      flex: none;
+      height: 2.35rem;
+      padding: 0 1.05rem;
+      gap: 0.5rem;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--cd-text);
+      font: 700 0.8rem var(--font-body);
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    #card-overlay .cd-v2 .card-tabs .trello-action .ico { width: 1rem; height: 1rem; }
+    #card-overlay .cd-v2 .card-tabs .trello-action:hover { background: var(--cd-card-hi); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .card-tabs .trello-action.view-on { background: var(--lime); color: #14181c; }
+    #card-overlay .cd-v2 .card-tab-count { padding: 0.12rem 0.5rem; border-radius: 999px; background: var(--cd-bg); color: var(--cd-text); font-size: 0.68rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #card-overlay .cd-v2 .card-tab-count:empty { display: none; }
+    #card-overlay .cd-v2 .view-on .card-tab-count { background: rgba(20, 24, 28, 0.14); color: #14181c; }
+
+    /* Secciones */
+    #card-overlay .cd-v2 :is(.trello-section, .client-details-section, .attachments-section) { margin: 0 0 1rem; padding-top: 0; border-top: 0; }
+    #card-overlay .cd-v2 .section-flash { animation: none; }
+    #card-overlay .cd-v2 :is(#descripcion-section, #client-details-section, #attachments-section) { padding: 1.3rem 1.4rem; border-radius: 1.2rem; background: var(--cd-card); }
+    #card-overlay .cd-v2 :is(.trello-section-title, .client-details-head, .attachments-head, .activity-head) { margin-bottom: 0.9rem; font: 700 1.05rem var(--font-lima, var(--font-disp)); letter-spacing: -0.02em; color: var(--cd-hi); }
+    #card-overlay .cd-v2 :is(.client-details-head, .attachments-head) .btn { display: none; }
+
+    /* Checklist */
+    #card-overlay .cd-v2 .checklist-head { margin-bottom: 0.7rem; }
+    #card-overlay .cd-v2 .checklist-head .trello-section-title { display: none; }
+    #card-overlay .cd-v2 .checklist-summary { display: block; font: 700 1.05rem var(--font-lima, var(--font-disp)); letter-spacing: -0.02em; color: var(--cd-hi); }
+    #card-overlay .cd-v2 .checklist-actions .btn { min-height: 2rem; padding: 0 0.85rem; border-color: var(--cd-line); color: var(--cd-text); font-size: 0.74rem; }
+    #card-overlay .cd-v2 .checklist-actions .btn:hover:not(:disabled) { border-color: var(--cd-line-hi); background: var(--cd-card); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .checklist-progress-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem; margin-bottom: 1rem; font-size: 0.76rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--cd-muted); }
+    #card-overlay .cd-v2 #checklist-progress-text { order: 2; }
+    #card-overlay .cd-v2 .checklist-progress-track { height: 0.5rem; background: var(--cd-card); }
+    #card-overlay .cd-v2 .checklist-progress-bar { background: var(--cd-bar); transition: width 260ms cubic-bezier(.2, .9, .3, 1), background 200ms ease; }
+    #card-overlay .cd-v2 .checklist-progress-bar.is-complete { background: var(--cd-done); }
+    #card-overlay .cd-v2 .checklist-section.is-empty :is(.checklist-actions, .checklist-progress-row) { display: none; }
+    #card-overlay .cd-v2 .checklist-items { gap: 0.5rem; margin-bottom: 0.6rem; }
+    #card-overlay .cd-v2 .checklist-item {
+      grid-template-columns: 1.4rem minmax(0, 1fr) auto minmax(9rem, 12rem) 2rem;
+      align-items: center;
+      gap: 0.7rem;
+      min-height: 3.5rem;
+      padding: 0.55rem 0.7rem 0.55rem 1rem;
+      border: 0;
+      border-radius: 0.95rem;
+      background: var(--cd-card);
+      transition: background 140ms ease;
+    }
+    #card-overlay .cd-v2 .checklist-item:hover { background: var(--cd-card-hi); }
+    #card-overlay .cd-v2 .checklist-item.in-progress { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cd-warn) 50%, transparent); }
+    #card-overlay .cd-v2 .checklist-item-check { grid-column: 1; grid-row: 1; }
+    #card-overlay .cd-v2 .checklist-item-text { grid-column: 2; grid-row: 1; }
+    #card-overlay .cd-v2 .checklist-item-progress { grid-column: 3; grid-row: 1; }
+    #card-overlay .cd-v2 .checklist-user-select { grid-column: 4; grid-row: 1; }
+    #card-overlay .cd-v2 .checklist-item-del { grid-column: 5; grid-row: 1; }
+    #card-overlay .cd-v2 .checklist-item-check {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 1.4rem;
+      height: 1.4rem;
+      margin: 0;
+      border: 2px solid var(--cd-line-hi);
+      border-radius: 50%;
+      background: transparent center / 72% no-repeat;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    #card-overlay .cd-v2 .checklist-item-check:hover { border-color: var(--cd-focus); }
+    #card-overlay .cd-v2 .checklist-item-check:checked { border-color: var(--lime); background-color: var(--lime); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314181c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-4-4'/%3E%3C/svg%3E"); }
+    #card-overlay .cd-v2 .checklist-item-text { min-height: 0; padding: 0.35rem 0.5rem; border-radius: 0.6rem; font-size: 0.88rem; line-height: 1.4; color: var(--cd-hi); }
+    #card-overlay .cd-v2 .checklist-item-text:hover,
+    #card-overlay .cd-v2 .checklist-item-text:focus { border-color: var(--cd-line); background: var(--cd-bg); }
+    #card-overlay .cd-v2 .checklist-item-text.done { color: var(--cd-muted); }
+    #card-overlay .cd-v2 .checklist-item-text.progress { color: var(--cd-warn); font-style: normal; }
+    #card-overlay .cd-v2 .checklist-item-progress { width: auto; height: 1.9rem; margin: 0; padding: 0 0.75rem 0 0.6rem; gap: 0.4rem; border: 1px solid var(--cd-line); border-radius: 999px; color: var(--cd-muted); font: 700 0.7rem var(--font-body); white-space: nowrap; transition: background 140ms ease, color 140ms ease, border-color 140ms ease; }
+    #card-overlay .cd-v2 .checklist-item-progress > span { display: inline; }
+    #card-overlay .cd-v2 .checklist-item-progress::after { box-sizing: border-box; width: 0.65rem; height: 0.65rem; border: 1.5px solid currentColor; }
+    #card-overlay .cd-v2 .checklist-item-progress:hover:not(:disabled) { border-color: var(--cd-warn); color: var(--cd-warn); }
+    #card-overlay .cd-v2 .checklist-item-progress.active { border-color: transparent; background: var(--cd-warn-bg); color: var(--cd-warn); }
+    #card-overlay .cd-v2 .checklist-item-progress.active::after { background: conic-gradient(currentColor 0 50%, transparent 50% 100%); }
+    #card-overlay .cd-v2 .checklist-item-progress:disabled { visibility: hidden; }
+    #card-overlay .cd-v2 .checklist-user-select {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2rem;
+      min-height: 0;
+      margin: 0;
+      padding: 0 1.9rem 0 0.85rem;
+      border: 1px solid var(--cd-line);
+      border-radius: 999px;
+      background: transparent var(--cd-chevron) right 0.65rem center / 0.75rem no-repeat;
+      color: var(--cd-text);
+      font: 700 0.74rem var(--font-body);
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    #card-overlay .cd-v2 .checklist-user-select:hover { border-color: var(--cd-line-hi); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .checklist-item-del { display: grid; place-content: center; width: 2rem; height: 2rem; margin: 0; border-radius: 50%; color: var(--cd-muted); opacity: 0.6; transition: background 140ms ease, color 140ms ease, opacity 140ms ease; }
+    #card-overlay .cd-v2 .checklist-item-del .ico { width: 0.9rem; height: 0.9rem; }
+    #card-overlay .cd-v2 .checklist-item-del:hover { background: rgba(248, 113, 104, 0.16); color: var(--cd-danger); opacity: 1; }
+    #card-overlay .cd-v2 #checklist-empty { margin-bottom: 0.6rem; padding: 1.7rem 1rem; border-radius: 0.95rem; background: var(--cd-card); text-align: center; font-size: 0.82rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .checklist-more-btn { margin-bottom: 0.6rem; padding: 0.45rem 0.9rem; border-color: var(--cd-line); background: transparent; color: var(--cd-text); font-size: 0.74rem; }
+    #card-overlay .cd-v2 .checklist-more-btn:hover { border-color: var(--cd-line-hi); background: var(--cd-card); transform: none; }
+    #card-overlay .cd-v2 #checklist-add-toggle { width: 100%; min-height: 3.1rem; justify-content: flex-start; gap: 0.6rem; padding: 0 1rem; border: 1.5px dashed var(--cd-line-hi); border-radius: 0.95rem; background: transparent; color: var(--cd-muted); font-size: 0.82rem; }
+    #card-overlay .cd-v2 #checklist-add-toggle .ico { width: 1rem; height: 1rem; }
+    #card-overlay .cd-v2 #checklist-add-toggle:hover { border-color: var(--cd-focus); background: transparent; color: var(--cd-hi); }
+    #card-overlay .cd-v2 .checklist-add { padding: 0.8rem; border-radius: 0.95rem; background: var(--cd-card); }
+    #card-overlay .cd-v2 .checklist-new-actions { gap: 0.5rem; margin-top: 0.6rem; }
+
+    /* Campos */
+    #card-overlay .cd-v2 .form-group { margin-bottom: 1rem; }
+    #card-overlay .cd-v2 .form-label { margin-bottom: 0.4rem; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.09em; color: var(--cd-muted); }
+    #card-overlay .cd-v2 :is(.form-input, .form-select, .form-textarea) { padding: 0.65rem 0.85rem; border: 1px solid var(--cd-line); border-radius: 0.75rem; background-color: var(--cd-bg); color: var(--cd-hi); font-size: 0.86rem; }
+    #card-overlay .cd-v2 :is(.form-input, .form-select, .form-textarea)::placeholder { color: var(--cd-muted); opacity: 0.75; }
+    #card-overlay .cd-v2 :is(.form-input, .form-select, .form-textarea):focus { border-color: var(--cd-focus); box-shadow: 0 0 0 3px var(--cd-focus-ring); }
+    #card-overlay .cd-v2 .form-select { -webkit-appearance: none; appearance: none; padding-right: 2.2rem; background-image: var(--cd-chevron); background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 0.8rem; }
+    #card-overlay .cd-v2 .trello-description { min-height: 7rem; line-height: 1.5; resize: vertical; }
+    #card-overlay .cd-v2 .checklist-add .trello-description { min-height: 3.4rem; }
+    #card-overlay .cd-v2 .client-detail-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; }
+    .banner-field { grid-column: 1 / -1; }
+    .banner-field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.1rem; }
+    .banner-preview { display: grid; place-content: center; width: min(17rem, 100%); aspect-ratio: 4 / 1; border: 1.5px dashed var(--cd-line-hi, var(--border2)); border-radius: 0.75rem; background: var(--cd-bg, var(--bg2)) center / cover no-repeat; font-size: 0.72rem; color: var(--cd-muted, var(--muted)); }
+    .banner-preview:not(.has-image)::after { content: 'Sin banner'; }
+    .banner-preview.has-image { border-style: solid; border-color: transparent; }
+    .banner-field-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .banner-size-hint { flex-basis: 100%; font-size: 0.72rem; color: var(--cd-muted, var(--muted)); }
+
+    /* Archivos */
+    #card-overlay .cd-v2 .attachment-list { gap: 0.5rem; margin-bottom: 0.8rem; }
+    #card-overlay .cd-v2 .attachment-empty { padding: 0.3rem 0 0.2rem; font-size: 0.82rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .attachment-item { gap: 0.8rem; padding: 0.7rem 0.9rem; border: 0; border-radius: 0.85rem; background: var(--cd-bg); }
+    #card-overlay .cd-v2 .attachment-icon { width: 2.4rem; height: 2.4rem; border-radius: 0.65rem; background: var(--cd-soft-bg); color: var(--cd-soft-text); font-size: 0.6rem; }
+    #card-overlay .cd-v2 .attachment-name { font-size: 0.84rem; color: var(--cd-hi); }
+    #card-overlay .cd-v2 .attachment-meta { margin-top: 0.15rem; font-size: 0.72rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .attachment-btn { height: 1.9rem; padding: 0 0.8rem; border: 1px solid var(--cd-line); border-radius: 999px; font-size: 0.72rem; color: var(--cd-text); }
+    #card-overlay .cd-v2 .attachment-btn:hover { border-color: var(--cd-line-hi); background: var(--cd-card); color: var(--cd-hi); }
+    #card-overlay .cd-v2 .attachment-btn.del:hover { border-color: transparent; background: rgba(248, 113, 104, 0.16); color: var(--cd-danger); }
+    #card-overlay .cd-v2 .attachments-upload-btn { justify-content: center; gap: 0.55rem; padding: 1.4rem 1rem; border: 1.5px dashed var(--cd-line-hi); border-radius: 0.95rem; background: transparent; color: var(--cd-muted); font-size: 0.82rem; font-weight: 700; }
+    #card-overlay .cd-v2 .attachments-upload-btn .ico { width: 1.05rem; height: 1.05rem; }
+    #card-overlay .cd-v2 .attachments-upload-btn:hover { border-color: var(--cd-focus); background: transparent; color: var(--cd-hi); }
+
+    /* Actividad */
+    #card-overlay .cd-v2 .card-detail-activity { margin: 0.5rem 1.2rem 0 0; padding: 1.3rem 1.2rem; border: 0; border-radius: 1.3rem; background: var(--cd-card); scrollbar-width: thin; scrollbar-color: var(--cd-card-hi) transparent; }
+    #card-overlay .cd-v2 .activity-input { min-height: 2.9rem; max-height: 8rem; margin-bottom: 1.3rem; padding: 0.8rem 0.95rem; border-radius: 0.9rem; font-size: 0.84rem; }
+    #card-overlay .cd-v2 .activity-list { gap: 0; }
+    #card-overlay .cd-v2 .activity-item { position: relative; gap: 0.75rem; padding-bottom: 1.15rem; font-size: 0.8rem; line-height: 1.4; color: var(--cd-text); }
+    #card-overlay .cd-v2 .activity-item > div:last-child { min-width: 0; flex: 1; }
+    #card-overlay .cd-v2 .activity-item::before { content: ''; position: absolute; left: calc(1rem - 0.5px); top: 2.3rem; bottom: 0.2rem; width: 1px; background: var(--cd-line); }
+    #card-overlay .cd-v2 .activity-item:last-child::before { display: none; }
+    #card-overlay .cd-v2 .activity-avatar { width: 2rem; height: 2rem; font-size: 0.66rem; }
+    #card-overlay .cd-v2 .activity-item strong { color: var(--cd-hi); }
+    #card-overlay .cd-v2 .activity-date { margin-top: 0.15rem; font-size: 0.7rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .activity-description { margin-top: 0.5rem; padding: 0.6rem 0.8rem; border-radius: 0.25rem 0.85rem 0.85rem 0.85rem; background: var(--cd-bg); color: var(--cd-text); overflow-wrap: anywhere; }
+    #card-overlay .cd-v2 .activity-description.empty { color: var(--cd-muted); }
+    #card-overlay .cd-v2 .activity-empty { padding: 0.2rem 0 0; font-size: 0.78rem; color: var(--cd-muted); }
+
+    /* Pie */
+    #card-overlay .cd-v2 .card-modal-foot { align-items: center; gap: 0.6rem; padding: 0.9rem 1.2rem 1.1rem 2.2rem; border-top: 0; background: transparent; }
+    #card-overlay .cd-v2 .card-save-hint:not([hidden]) { display: inline-flex; align-items: center; gap: 0.45rem; margin-right: 0.5rem; font-size: 0.74rem; color: var(--cd-muted); }
+    #card-overlay .cd-v2 .card-save-hint::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--cd-done); }
+    #card-overlay .cd-v2 #btn-del { margin-left: -0.6rem; border-color: transparent; background: transparent; color: var(--cd-danger); }
+    #card-overlay .cd-v2 #btn-del:hover { background: rgba(248, 113, 104, 0.16); color: var(--cd-danger); }
+
+    @media (max-width: 1180px) {
+      #card-overlay .cd-v2 .client-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #card-overlay .cd-v2 .checklist-item { grid-template-columns: 1.4rem minmax(0, 1fr) auto minmax(7.5rem, 9.5rem) 2rem; }
+    }
+
+    @media (max-width: 900px) {
+      #card-overlay:has(.cd-v2) { padding: 0.6rem; }
+      #card-overlay .cd-v2 .card-detail-topbar { padding: 0.9rem 0.9rem 0 1.1rem; }
+      #card-overlay .cd-v2 .card-detail-main { padding: 0 1.1rem 1rem; }
+      #card-overlay .cd-v2 .card-title-input { font-size: 1.55rem; }
+      #card-overlay .cd-v2 .checklist-head { flex-wrap: wrap; gap: 0.6rem; }
+      #card-overlay .cd-v2 .checklist-summary { flex-basis: 100%; }
+      #card-overlay .cd-v2 .card-props { gap: 0.9rem 1.4rem; padding: 0.95rem 1rem 1rem; }
+      #card-overlay .cd-v2 .card-detail-activity { margin: 0 1.1rem 1rem; border-top: 0; }
+      #card-overlay .cd-v2 .card-modal-foot { padding: 0.7rem 1.1rem 0.9rem; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-item { grid-template-columns: 1.4rem auto minmax(0, 1fr) 2rem; gap: 0.5rem 0.6rem; padding: 0.7rem 0.6rem 0.7rem 0.85rem; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-item-check { grid-column: 1; grid-row: 1; width: 1.4rem; height: 1.4rem; margin: 0; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-item-text { grid-column: 2 / 4; grid-row: 1; font-size: 0.88rem; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-item-del { grid-column: 4; grid-row: 1; width: 2rem; min-height: 0; height: 2rem; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-item-progress { grid-column: 2; grid-row: 2; width: auto; height: 2rem; margin: 0; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-item-progress:disabled { display: none; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-user-select { grid-column: 3 / 5; grid-row: 2; justify-self: start; width: min(14rem, 100%); min-height: 0; height: 2rem; margin: 0; font-size: 0.74rem; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .checklist-item-progress:disabled + .checklist-user-select { grid-column: 2 / 5; }
+    }
+
+    @media (max-width: 700px) {
+      #card-overlay:has(.cd-v2) { padding: 0; }
+      #card-overlay .cd-v2 .card-cover-strip.show { height: 5.5rem; }
+      #card-overlay .cd-v2 .client-detail-grid { grid-template-columns: 1fr; }
+      #card-overlay .cd-v2 .cover-menu-label { display: none; }
+      #card-overlay .cd-v2 .card-icon-btn.cover-menu-btn { width: 2.3rem; padding: 0; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .card-detail-main { padding: 0 1rem 1rem; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .modal-foot { flex-wrap: nowrap; padding: 0.7rem 1rem 0.9rem; gap: 0.5rem; }
+      #card-overlay .card-detail-modal.cd-v2:not(.ventas-chat-mode) .modal-foot .btn { flex: none; min-height: 2.6rem; font-size: 0.78rem; }
+      #card-overlay .cd-v2 .card-save-hint:not([hidden]) { display: none; }
+    }
+
+    /* Calendario de vencimiento: mismo lenguaje que la ventana de la tarjeta */
+    .due-popover { width: 20rem; padding: 1rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 1.2rem; background: #14181c; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); color: #c3ccd5; color-scheme: dark; }
+    .due-head { padding-bottom: 0.7rem; margin-bottom: 0.6rem; border-bottom-color: rgba(255, 255, 255, 0.09); font: 700 0.9rem var(--font-lima, var(--font-disp)); color: #ffffff; }
+    .due-close,
+    .due-nav button { border-radius: 50%; color: #c3ccd5; }
+    .due-close:hover,
+    .due-nav button:hover { background: #2e353c; color: #ffffff; }
+    .due-month { font-size: 0.8rem; color: #ffffff; }
+    .due-weekdays { font-size: 0.62rem; color: #8a96a3; }
+    .due-day { height: 2.3rem; border-radius: 0.6rem; font-size: 0.76rem; color: #e6edf3; }
+    .due-day:hover { background: #2e353c; color: #ffffff; }
+    .due-day.muted { color: #66717d; }
+    .due-day.today { border-radius: 0.6rem; box-shadow: inset 0 0 0 1.5px var(--lime); color: var(--lime); }
+    .due-day.selected { border-radius: 0.6rem; background: var(--lime); box-shadow: none; color: #14181c; }
+    .due-label { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: #8a96a3; }
+    .due-check { accent-color: var(--lime); }
+    .due-input,
+    .due-select { min-height: 2.4rem; padding: 0.4rem 0.55rem; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 0.65rem; background-color: #242a30; font-size: 0.72rem; color: #ffffff; }
+    .due-input:disabled,
+    .due-select:disabled { border-color: rgba(255, 255, 255, 0.07); background-color: #1b2025; }
+    .due-select { background-position: calc(100% - 1.05rem) 1.05rem, calc(100% - 0.7rem) 1.05rem; }
+    .due-note { font-size: 0.68rem; color: #8a96a3; }
+    .due-popover .btn { min-height: 2.4rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; box-shadow: none; transform: none; }
+    .due-popover .btn-primary { background: var(--lime); color: #14181c; }
+    .due-popover .btn-primary:hover { background: #f1ff8f; }
+    .due-popover .btn-ghost { border-color: rgba(255, 255, 255, 0.24); background: transparent; color: #ffffff; }
+    .due-popover .btn-ghost:hover { background: #2e353c; }
   </style>
 </head>
 
@@ -10136,13 +10689,19 @@
     <!-- User dropdown -->
     <div id="user-dd" class="dropdown">
       <div class="dd-head">
-        <div class="dd-name" id="dd-name"></div>
-        <div class="dd-email" id="dd-email"></div>
+        <div class="dd-ava" id="dd-ava"></div>
+        <div class="dd-id">
+          <div class="dd-name" id="dd-name"></div>
+          <div class="dd-email" id="dd-email"></div>
+        </div>
+        <span class="dd-team" id="dd-team"></span>
       </div>
-      <button class="dd-item" onclick="openProfileModal()"><i class="ico-ph" data-ico="user"></i> Mi perfil</button>
-      <button class="dd-item" onclick="openPasswordModal()"><i class="ico-ph" data-ico="lock"></i> Cambiar contraseña</button>
-      <button class="dd-item" onclick="openNotas()"><i class="ico-ph" data-ico="book"></i> Notas</button>
-      <button class="dd-item" onclick="switchTab('talentos')"><i class="ico-ph" data-ico="users"></i> Equipo</button>
+      <div class="dd-group">
+        <button class="dd-item" onclick="openProfileModal()"><i class="ico-ph" data-ico="user"></i> Mi perfil</button>
+        <button class="dd-item" onclick="openPasswordModal()"><i class="ico-ph" data-ico="lock"></i> Cambiar contraseña</button>
+        <button class="dd-item" onclick="openNotas()"><i class="ico-ph" data-ico="book"></i> Notas</button>
+        <button class="dd-item" onclick="switchTab('talentos')"><i class="ico-ph" data-ico="users"></i> Equipo</button>
+      </div>
       <div class="dd-ui">
         <span class="dd-ui-label">Estilo de la interfaz</span>
         <div class="dd-ui-opts" role="group" aria-label="Estilo de la interfaz">
@@ -10150,9 +10709,7 @@
           <button type="button" data-ui-opt="claro" onclick="setUiStyle('claro')">Claro</button>
         </div>
       </div>
-      <hr style="border:none;border-top:1px solid var(--border);margin:0.2rem 0">
-      <button class="dd-item danger" onclick="doLogout()"><i class="ico-ph" data-ico="logout"></i> Cerrar
-        sesión</button>
+      <button class="dd-item danger" onclick="doLogout()"><i class="ico-ph" data-ico="logout"></i> Cerrar sesión</button>
     </div>
 
     <!-- Main Layout -->
@@ -10438,10 +10995,13 @@
               <option value="finalizado">Hecho</option>
             </select>
           </div>
+          <span class="card-eyebrow" id="card-eyebrow"></span>
           <span class="modal-head-title sr-only" id="modal-title">Nueva tarjeta</span>
           <div class="card-window-actions">
             <button class="card-icon-btn cover-menu-btn" onclick="toggleCoverMenu(event)"
-              title="Imagen y color">...</button>
+              title="Portada: imagen y color" aria-label="Portada: imagen y color"><span
+                class="cover-menu-dots">...</span><i class="ico-ph" data-ico="image"></i><span
+                class="cover-menu-label">Portada</span></button>
             <button class="card-icon-btn modal-close" onclick="closeModal()" title="Cerrar"><i class="ico-ph"
                 data-ico="x"></i></button>
             <input id="f-cover" class="cover-file" type="file" accept="image/*" onchange="loadCoverImage(this)" />
@@ -10534,8 +11094,11 @@
           </div>
 
           <div class="card-props" id="card-props" style="display:none">
+            <div class="card-prop" id="card-prop-estado">
+              <span class="card-prop-label">Estado</span>
+            </div>
             <div class="card-prop" id="card-prop-equipo" style="display:none">
-              <span class="card-prop-label">Equipo asignado</span>
+              <span class="card-prop-label">Equipo</span>
               <select id="f-equipo" class="card-select" onchange="onCardTeamChange()">
                 <option value="marketing">Equipo de Marketing</option>
                 <option value="desarrollo">Equipo de Desarrollo</option>
@@ -10552,7 +11115,7 @@
                 <div id="members-popover" class="members-popover" onclick="event.stopPropagation()">
                   <div class="members-popover-head">
                     <span>Miembros</span>
-                    <button class="members-popover-close" type="button" onclick="closeMembersPopover()">x</button>
+                    <button class="members-popover-close" type="button" onclick="closeMembersPopover()" aria-label="Cerrar"><i class="ico-ph" data-ico="x"></i></button>
                   </div>
                   <input id="members-search" class="members-search" type="text" placeholder="Buscar miembros"
                     oninput="onMembersSearch(this.value)" />
@@ -10560,12 +11123,37 @@
                 </div>
               </div>
             </div>
+            <div class="card-prop" id="card-prop-vence">
+              <span class="card-prop-label">Vencimiento</span>
+              <button id="due-footer-btn" class="trello-action" type="button"
+                onclick="openDuePopover(event)">Sin fecha</button>
+            </div>
+            <div class="card-prop" id="card-prop-pauta" style="display:none">
+              <span class="card-prop-label">Pauta</span>
+              <button id="pauta-footer-btn" class="trello-action" type="button" onclick="openPautaFromMenu()"
+                style="display:none">PAUTA</button>
+            </div>
           </div>
+
+          <nav id="card-view-footer" class="card-view-footer" style="display:none" aria-label="Secciones de la tarjeta">
+            <div class="card-tabs">
+              <button id="checklist-footer-btn" class="trello-action" data-view-btn="checklist" type="button"
+                onclick="openChecklistFromMenu(event)"><i class="ico-ph" data-ico="listChecks"></i><span>Checklist</span><b
+                  class="card-tab-count" id="checklist-tab-count"></b></button>
+              <button id="details-footer-btn" class="trello-action" data-view-btn="details" type="button"
+                onclick="openClientDetailsFromMenu()"><i class="ico-ph" data-ico="idCard"></i><span>Datos del
+                  cliente</span></button>
+              <button id="attachments-footer-btn" class="trello-action" data-view-btn="attachments" type="button"
+                onclick="openAttachmentsFromMenu()"><i class="ico-ph" data-ico="paperclip"></i><span>Archivos</span><b
+                  class="card-tab-count" id="attachments-tab-count"></b></button>
+            </div>
+          </nav>
 
           <section id="checklist-section" class="trello-section checklist-section" data-open="false"
             style="display:none">
             <div class="checklist-head">
               <div class="trello-section-title"><span class="checklist-title-icon"></span> Checklist</div>
+              <div class="checklist-summary" id="checklist-summary"></div>
               <div class="checklist-actions">
                 <button id="checklist-hide-btn" class="btn btn-ghost btn-sm" type="button"
                   onclick="toggleChecklistDone()">Ocultar marcados</button>
@@ -10581,23 +11169,23 @@
             <button id="checklist-more-btn" class="checklist-more-btn" type="button" onclick="toggleChecklistMore()"
               style="display:none"><span id="checklist-more-label">Ver más</span><span
                 class="checklist-more-arrow">⌄</span></button>
-            <div id="checklist-empty" class="checklist-empty">Sin elementos todavia.</div>
+            <div id="checklist-empty" class="checklist-empty">Todavía no hay tareas.</div>
             <div id="checklist-add" class="checklist-add">
               <textarea id="checklist-new-text" class="form-textarea trello-description" rows="2"
-                placeholder="Anade un elemento" onkeydown="onChecklistInputKey(event)"></textarea>
+                placeholder="Escribí la tarea…" onkeydown="onChecklistInputKey(event)"></textarea>
               <div class="checklist-new-actions">
-                <button class="btn btn-primary btn-sm" type="button" onclick="addChecklistItem()">Anadir</button>
+                <button class="btn btn-primary btn-sm" type="button" onclick="addChecklistItem()">Añadir</button>
                 <button class="btn btn-ghost btn-sm" type="button" onclick="hideChecklistInput(true)">Cancelar</button>
               </div>
             </div>
             <button id="checklist-add-toggle" class="btn btn-ghost btn-sm" type="button"
-              onclick="showChecklistInput()">Anade un elemento</button>
+              onclick="showChecklistInput()"><i class="ico-ph" data-ico="plus"></i> Añadir una tarea</button>
           </section>
 
           <section id="descripcion-section" class="trello-section">
-            <div class="trello-section-title"><span>=</span> Descripcion</div>
+            <div class="trello-section-title">Descripción</div>
             <textarea id="f-c" class="form-textarea trello-description"
-              placeholder="Anadir una descripcion mas detallada..." oninput="syncModalPreview()"
+              placeholder="Añadí una descripción más detallada…" oninput="syncModalPreview()"
               onblur="autosaveCardIfEnabled()"></textarea>
           </section>
 
@@ -10609,12 +11197,12 @@
             <div class="client-detail-grid">
               <div class="form-group" id="fg-rs">
                 <div class="ventas-edit-label-row">
-                  <label class="form-label" id="lbl-rs">R.S. - Razon Social</label>
+                  <label class="form-label" id="lbl-rs">Razón social</label>
                   <button class="ventas-inline-edit-btn" type="button" onclick="editVentasLeadField('rs')"
                     title="Editar razon social" aria-label="Editar razon social"><i class="ico-ph"
                       data-ico="edit"></i></button>
                 </div>
-                <input id="f-rs" class="form-input" type="text" placeholder="Razon social..."
+                <input id="f-rs" class="form-input" type="text" placeholder="Razón social..."
                   oninput="syncModalPreview()" onblur="autosaveCardIfEnabled()" />
               </div>
               <div class="form-group" id="fg-cuit">
@@ -10636,7 +11224,7 @@
                   onblur="autosaveCardIfEnabled()" />
               </div>
               <div class="form-group">
-                <label class="form-label" id="lbl-ntel">Nro. Tel principal</label>
+                <label class="form-label" id="lbl-ntel">Teléfono principal</label>
                 <div style="display:flex; gap:0.4rem;">
                   <input id="f-ntel" class="form-input" type="tel" placeholder="+54 9 11 ..."
                     oninput="syncModalWhatsappButton()" onblur="autosaveCardIfEnabled()" style="flex:1;" />
@@ -10651,11 +11239,11 @@
                 </div>
               </div>
               <div class="form-group">
-                <label class="form-label">Telefono alternativo</label>
+                <label class="form-label">Teléfono alternativo</label>
                 <input id="f-t" class="form-input" type="tel" placeholder="+54 ..." onblur="autosaveCardIfEnabled()" />
               </div>
               <div class="form-group">
-                <label class="form-label" id="lbl-ta">Tipo de Actividad</label>
+                <label class="form-label" id="lbl-ta">Tipo de actividad</label>
                 <input id="f-ta" class="form-input" type="text" placeholder="Ej: Comercio minorista, Servicios TI..."
                   onblur="autosaveCardIfEnabled()" />
               </div>
@@ -10663,7 +11251,7 @@
                 <label class="form-label">Debe</label>
                 <select id="f-debe" class="form-select" onchange="autosaveCardIfEnabled()">
                   <option value="no">No</option>
-                  <option value="si">Si</option>
+                  <option value="si">Sí</option>
                 </select>
               </div>
               <div class="form-group">
@@ -10675,6 +11263,22 @@
                 <label class="form-label">Vencimiento</label>
                 <input id="f-vence" class="form-input" type="date" onchange="syncDueButton()" />
                 <input id="f-vence-hora" type="hidden" />
+              </div>
+              <div class="form-group banner-field" id="banner-field" style="display:none">
+                <label class="form-label">Banner de la tarjeta</label>
+                <div class="banner-field-row">
+                  <div class="banner-preview" id="banner-preview"></div>
+                  <div class="banner-field-actions">
+                    <button id="banner-upload-btn" class="btn btn-ghost btn-sm" type="button"
+                      onclick="$('f-banner').click()">Cargar banner</button>
+                    <button id="banner-remove-btn" class="btn btn-ghost btn-sm" type="button" style="display:none"
+                      onclick="clearBannerImage()">Quitar</button>
+                    <span id="banner-size-hint" class="banner-size-hint">Se ve arriba de la tarjeta en el tablero. Se
+                      adapta a 640 × 160 px.</span>
+                  </div>
+                </div>
+                <input id="f-banner" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"
+                  onchange="loadBannerImage(this)" />
               </div>
             </div>
           </section>
@@ -10695,33 +11299,11 @@
             </div>
             <div id="attachment-list" class="attachment-list"></div>
             <label class="attachments-upload-btn" for="f-attachment-input">
-              + Subir archivo
+              <i class="ico-ph" data-ico="upload"></i> Subir archivos
             </label>
             <input id="f-attachment-input" type="file" multiple style="display:none"
               onchange="handleFileUpload(this)" />
           </section>
-
-          <footer id="card-view-footer" class="card-view-footer" style="display:none">
-            <button class="trello-action" data-view-btn="members" type="button"
-              onclick="openMembersFromMenu(event)">Miembros</button>
-            <button id="checklist-footer-btn" class="trello-action" data-view-btn="checklist" type="button"
-              onclick="openChecklistFromMenu(event)"><span class="checklist-action-icon"></span> Checklist</button>
-            <button id="due-footer-btn" class="trello-action" type="button"
-              onclick="openDueFromMenu(event)">Vencimiento</button>
-            <button id="pauta-footer-btn" class="trello-action" type="button" onclick="openPautaFromMenu()"
-              style="display:none">PAUTA</button>
-            <button id="details-footer-btn" class="trello-action" data-view-btn="details" type="button"
-              onclick="openClientDetailsFromMenu()">Datos del cliente</button>
-            <button id="attachments-footer-btn" class="trello-action" data-view-btn="attachments" type="button"
-              onclick="openAttachmentsFromMenu()">Archivos</button>
-            <button id="banner-upload-btn" class="trello-action" type="button" title="Se adapta a 640 × 160 px"
-              onclick="$('f-banner').click()">Cargar banner</button>
-            <button id="banner-remove-btn" class="trello-action" type="button" style="display:none"
-              onclick="clearBannerImage()">Quitar banner</button>
-            <span id="banner-size-hint" class="banner-size-hint">640 × 160 px</span>
-            <input id="f-banner" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"
-              onchange="loadBannerImage(this)" />
-          </footer>
         </main>
 
         <aside class="card-detail-activity">
@@ -10761,9 +11343,10 @@
           <!-- Panel 2: Actividad y Comentarios (Por defecto/Tradicional) -->
           <div class="activity-panel-content" id="panel-activity">
             <div class="activity-head">
-              <span>Comentarios y Actividad</span>
+              <span>Comentarios y actividad</span>
             </div>
-            <textarea id="activity-comment" class="form-textarea activity-input" placeholder="Escribe un comentario..."
+            <textarea id="activity-comment" class="form-textarea activity-input"
+              placeholder="Escribí un comentario y apretá Enter…"
               onkeydown="addActivityComment(event)"></textarea>
             <div id="activity-list" class="activity-list"></div>
           </div>
@@ -10773,6 +11356,7 @@
       <div class="modal-foot card-modal-foot">
         <button id="btn-del" class="btn btn-danger btn-sm" onclick="deleteCard()" style="display:none;margin-right:auto"
           title="Mueve la tarjeta a la papelera"><i class="ico-ph" data-ico="trash"></i> Mover a papelera</button>
+        <span id="card-save-hint" class="card-save-hint" hidden>Los cambios se guardan solos</span>
         <button id="btn-cancel-card" class="btn btn-ghost btn-sm" onclick="closeModal()">Cancelar</button>
         <button id="btn-save-card" class="btn btn-primary btn-sm" onclick="saveCard()">Guardar</button>
       </div>
@@ -11682,6 +12266,10 @@
       back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
       eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
       'eye-off': '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+      image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+      paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+      listChecks: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+      idCard: '<rect width="20" height="14" x="2" y="5" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16a3 3 0 0 1 6 0"/><path d="M15 10h4"/><path d="M15 14h4"/>',
       lock: '<rect width="11" height="11" x="6.5" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
       shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
       upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
@@ -14968,6 +15556,8 @@
       $('pill-name').textContent = u.nombre;
       $('dd-name').textContent = u.nombre + ' ' + (u.apellido || '');
       $('dd-email').textContent = '@' + u.username;
+      setAvatarElement($('dd-ava'), u, 'var(--lime)');
+      $('dd-team').textContent = ({ marketing: 'Marketing', desarrollo: 'Devs', admin: 'Admin', ventas: 'Ventas' })[u.equipo] || '';
       $('sb-my-team').textContent = TEAMS[u.equipo] || u.equipo;
       $('sb-my-user').textContent = u.nombre + ' ' + (u.apellido || '');
       $('sb-my-dot').className = 'sb-dot ' + (TEAM_DOT[u.equipo] || 'd-all');
@@ -15131,6 +15721,13 @@
       const upload = $('banner-upload-btn');
       const remove = $('banner-remove-btn');
       const hint = $('banner-size-hint');
+      const field = $('banner-field');
+      const preview = $('banner-preview');
+      if (field) field.style.display = visible ? '' : 'none';
+      if (preview) {
+        preview.classList.toggle('has-image', !!modalBannerImage);
+        preview.style.backgroundImage = modalBannerImage ? "url('" + modalBannerImage + "')" : '';
+      }
       if (upload) {
         upload.style.display = visible ? '' : 'none';
         upload.textContent = modalBannerImage ? 'Cambiar banner' : 'Cargar banner';
@@ -15418,7 +16015,8 @@
       if (!input) return;
       input.style.height = 'auto';
       const borderHeight = input.offsetHeight - input.clientHeight;
-      input.style.height = Math.max(44, input.scrollHeight + borderHeight) + 'px';
+      // En la ventana nueva la tarea de una línea ocupa una sola línea; Ventas conserva el mínimo de antes.
+      input.style.height = Math.max(input.closest('.cd-v2') ? 0 : 44, input.scrollHeight + borderHeight) + 'px';
     }
 
     function renderChecklist() {
@@ -15438,8 +16036,17 @@
       if (progressText) progressText.textContent = stats.pct + '%';
       if (progressBar) {
         progressBar.style.width = stats.pct + '%';
-        progressBar.style.background = stats.pct === 100 && stats.total ? 'var(--success)' : '#579dff';
+        progressBar.classList.toggle('is-complete', stats.pct === 100 && !!stats.total);
       }
+      section.classList.toggle('is-empty', !stats.total);
+      const summary = $('checklist-summary');
+      if (summary) {
+        summary.textContent = stats.total
+          ? `${stats.done} de ${stats.total} ${stats.total === 1 ? 'tarea hecha' : 'tareas hechas'}`
+          : 'Sin tareas todavía';
+      }
+      const tabCount = $('checklist-tab-count');
+      if (tabCount) tabCount.textContent = stats.total ? `${stats.done}/${stats.total}` : '';
 
       const hideBtn = $('checklist-hide-btn');
       if (hideBtn) {
@@ -15456,10 +16063,10 @@
         itemsEl.innerHTML = visibleItems.map(({ item, index }) => `
       <div class="checklist-item${item.progress ? ' in-progress' : ''}">
         <input class="checklist-item-check" type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem(${index}, this.checked)" />
-        <button class="checklist-item-progress${item.progress ? ' active' : ''}" type="button" ${item.done ? 'disabled' : ''} onmousedown="event.preventDefault()" onclick="toggleChecklistProgress(${index})" title="${item.progress ? 'En proceso (clic para quitar)' : 'Marcar en proceso'}" aria-pressed="${item.progress ? 'true' : 'false'}"></button>
-        <textarea class="checklist-item-text${item.done ? ' done' : ''}${item.progress ? ' progress' : ''}" rows="2" aria-label="Texto del elemento" oninput="resizeChecklistText(this)" onblur="renameChecklistItem(${index}, this.value)" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();this.blur()} if(event.key==='Escape'){this.value=this.defaultValue;resizeChecklistText(this);this.blur()}">${esc(item.text)}</textarea>
+        <button class="checklist-item-progress${item.progress ? ' active' : ''}" type="button" ${item.done ? 'disabled' : ''} onmousedown="event.preventDefault()" onclick="toggleChecklistProgress(${index})" title="${item.progress ? 'En proceso (clic para quitar)' : 'Marcar en proceso'}" aria-pressed="${item.progress ? 'true' : 'false'}"><span>${item.progress ? 'En proceso' : 'Empezar'}</span></button>
+        <textarea class="checklist-item-text${item.done ? ' done' : ''}${item.progress ? ' progress' : ''}" rows="1" aria-label="Texto del elemento" oninput="resizeChecklistText(this)" onblur="renameChecklistItem(${index}, this.value)" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();this.blur()} if(event.key==='Escape'){this.value=this.defaultValue;resizeChecklistText(this);this.blur()}">${esc(item.text)}</textarea>
         <select class="checklist-user-select" aria-label="Responsable del elemento" onchange="assignChecklistItem(${index}, this.value)">${checklistUserOptions(item.usuario)}</select>
-        <button class="checklist-item-del" type="button" onmousedown="event.preventDefault()" onclick="deleteChecklistItem(${index})" title="Eliminar">x</button>
+        <button class="checklist-item-del" type="button" onmousedown="event.preventDefault()" onclick="deleteChecklistItem(${index})" title="Eliminar" aria-label="Eliminar la tarea">${icon('x')}</button>
       </div>
     `).join('');
         const resizeRenderedItems = () => itemsEl.querySelectorAll('.checklist-item-text').forEach(resizeChecklistText);
@@ -15477,7 +16084,7 @@
       const empty = $('checklist-empty');
       if (empty) {
         empty.style.display = stats.total && !visibleItems.length ? '' : (stats.total ? 'none' : '');
-        empty.textContent = stats.total && !visibleItems.length ? 'Elementos marcados ocultos.' : 'Sin elementos todavia.';
+        empty.textContent = stats.total && !visibleItems.length ? 'Las tareas marcadas están ocultas.' : 'Todavía no hay tareas.';
       }
       syncChecklistButton();
     }
@@ -17561,6 +18168,8 @@
     // El botón "Evento" vive dentro del menú "Más opciones"; si está oculto,
     // el popover se ancla al botón del menú para no quedar mal posicionado.
     function dueAnchorEl() {
+      const chip = $('due-footer-btn');
+      if (chip && chip.offsetParent !== null) return chip;
       const btn = $('due-action-btn');
       if (btn && btn.offsetParent !== null) return btn;
       return $('more-actions-btn') || btn;
@@ -17694,7 +18303,8 @@
       ['due-action-btn', 'due-footer-btn'].forEach(id => {
         const btn = $(id);
         if (!btn) return;
-        btn.textContent = value ? 'Vencimiento: ' + formatDueDate(value, hora) : 'Vencimiento';
+        if (id === 'due-footer-btn') btn.innerHTML = icon('calendar') + '<span>' + esc(value ? formatDueDate(value, hora) : 'Sin fecha') + '</span>';
+        else btn.textContent = value ? 'Vencimiento: ' + formatDueDate(value, hora) : 'Vencimiento';
         btn.classList.toggle('has-due', !!value);
       });
     }
@@ -17720,6 +18330,8 @@
         const btn = $(id);
         if (btn) btn.classList.toggle('is-active', modalAttachments.length > 0);
       });
+      const tabCount = $('attachments-tab-count');
+      if (tabCount) tabCount.textContent = modalAttachments.length ? String(modalAttachments.length) : '';
     }
 
     function syncEquipoVisibility() {
@@ -17758,6 +18370,8 @@
     function syncPautaButton() {
       const team = $('f-equipo') ? $('f-equipo').value : '';
       const has = !!($('f-pauta-url') && $('f-pauta-url').value);
+      const prop = $('card-prop-pauta');
+      if (prop) prop.style.display = team === 'marketing' ? '' : 'none';
       ['pauta-action-btn', 'pauta-footer-btn'].forEach(id => {
         const btn = $(id);
         if (!btn) return;
@@ -17768,7 +18382,8 @@
         }
         btn.style.display = '';
         btn.classList.toggle('has-pauta', has);
-        btn.innerHTML = has ? 'PAUTA ' + icon('dot') : 'PAUTA';
+        if (id === 'pauta-footer-btn') btn.innerHTML = icon('chart') + '<span>' + (has ? 'Ver pauta' : 'Configurar') + '</span>';
+        else btn.innerHTML = has ? 'PAUTA ' + icon('dot') : 'PAUTA';
       });
     }
 
@@ -18055,6 +18670,7 @@
       }
 
       openOverlay('card-overlay');
+      autoGrowTitle();
     }
 
     function openCard(id) {
@@ -18156,6 +18772,7 @@
       }
 
       openOverlay('card-overlay');
+      autoGrowTitle();
     }
 
     function populateUsers(sel) {
@@ -18313,6 +18930,8 @@
       if (chip) chip.classList.add('sel');
       const sel = $('modal-status-select');
       if (sel) sel.value = s;
+      const wrap = document.querySelector('.card-status-wrap');
+      if (wrap) wrap.dataset.status = s;
       syncModalPreview();
     }
 
@@ -18348,13 +18967,13 @@
       if (lblTitle) lblTitle.textContent = isVentas ? 'Datos del Lead' : 'Datos del cliente';
 
       const lblRs = $('lbl-rs');
-      if (lblRs) lblRs.textContent = isVentas ? 'Nombre de la Empresa / Razón Social' : 'R.S. - Razon Social';
+      if (lblRs) lblRs.textContent = isVentas ? 'Nombre de la Empresa / Razón Social' : 'Razón social';
 
       const lblNtel = $('lbl-ntel');
-      if (lblNtel) lblNtel.textContent = isVentas ? 'Teléfono (WhatsApp)' : 'Nro. Tel principal';
+      if (lblNtel) lblNtel.textContent = isVentas ? 'Teléfono (WhatsApp)' : 'Teléfono principal';
 
       const lblTa = $('lbl-ta');
-      if (lblTa) lblTa.textContent = isVentas ? 'Servicio que necesita' : 'Tipo de Actividad';
+      if (lblTa) lblTa.textContent = isVentas ? 'Servicio que necesita' : 'Tipo de actividad';
 
       const btnDetails = $('client-details-action-btn');
       if (btnDetails) btnDetails.textContent = isVentas ? 'Datos del Lead' : 'Datos del cliente';
@@ -18421,6 +19040,8 @@
     function scrollModalSectionIntoView(id) {
       const section = $(id);
       if (!section) return;
+      // En la ventana nueva cada pestaña muestra una sola sección: no hace falta desplazarse hasta ella.
+      if (section.closest('.cd-v2')) return;
       requestAnimationFrame(() => {
         section.scrollIntoView({ behavior: 'smooth', block: 'start' });
         section.classList.remove('section-flash');
@@ -18442,14 +19063,24 @@
     function applyCardView() {
       const isVentas = ($('f-equipo') && $('f-equipo').value === 'ventas');
       const footer = $('card-view-footer');
+      const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? '' : 'none'; };
+      // Las tarjetas de los equipos usan la ventana nueva (.cd-v2); Ventas conserva la suya (panel + chat).
+      const modalEl = document.querySelector('.card-detail-modal');
+      if (modalEl) modalEl.classList.toggle('cd-v2', !isVentas);
+      // El estado va en la ficha de la tarjeta; en Ventas queda en la barra de arriba.
+      const statusWrap = document.querySelector('.card-status-wrap');
+      const statusHome = isVentas ? document.querySelector('.card-detail-topbar') : $('card-prop-estado');
+      if (statusWrap && statusHome && statusWrap.parentElement !== statusHome) {
+        if (isVentas) statusHome.prepend(statusWrap); else statusHome.appendChild(statusWrap);
+      }
+      if ($('f-nf')) $('f-nf').rows = isVentas ? 2 : 1;
       if (isVentas) {
-        // Ventas conserva su layout propio (panel + chat)
+        show('card-props', false);
         if (footer) footer.style.display = 'none';
         return;
       }
-      const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? '' : 'none'; };
-      show('card-props', modalCardView === 'members');
-      show('card-prop-miembros', modalCardView === 'members');
+      show('card-props', true);
+      show('card-prop-miembros', true);
       show('checklist-section', modalCardView === 'checklist');
       show('descripcion-section', modalCardView === 'details');
       show('client-details-section', modalCardView === 'details');
@@ -18459,12 +19090,12 @@
         footer.querySelectorAll('[data-view-btn]').forEach(b =>
           b.classList.toggle('view-on', b.dataset.viewBtn === modalCardView));
       }
+      autoGrowTitle();
     }
 
     function openMembersFromMenu(event) {
       if (event) event.stopPropagation();
       closeMoreActionsMenu();
-      setCardView('members');
       openMembersPopover(event);
     }
 
@@ -18511,6 +19142,12 @@
       const title = (($('f-nf') && $('f-nf').value.trim()) || ($('f-rs') && $('f-rs').value.trim()) || 'Nueva tarjeta');
       $('modal-title').textContent = title;
       const card = editingId ? getCards().find(x => x.id === editingId) : null;
+      const eyebrow = $('card-eyebrow');
+      if (eyebrow) {
+        eyebrow.textContent = card
+          ? 'Tarjeta de cliente' + (card.creadoEn ? ' · creada el ' + fmtActivityDate(card.creadoEn) : '')
+          : 'Nueva tarjeta de cliente';
+      }
       renderActivity(card);
       syncClientDataButton();
 
@@ -18545,6 +19182,8 @@
       $('f-c').value = current ? current + '\n\n' + text : text;
       input.value = '';
       syncModalPreview();
+      // Sin esto el comentario se perdía si se cerraba la tarjeta sin tocar nada más.
+      autosaveCardIfEnabled();
     }
 
     function handleVentasCommentKey(e) {
@@ -18609,7 +19248,7 @@
     <div class="activity-item">
       <div class="activity-avatar" style="${avatarStyle(currentUser)}">${avatarText(currentUser)}</div>
       <div>
-        <strong>${esc(currentUser ? (currentUser.nombre + ' ' + (currentUser.apellido || '')).trim() : 'Usuario')}</strong> esta editando la descripcion
+        <strong>${esc(currentUser ? (currentUser.nombre + ' ' + (currentUser.apellido || '')).trim() : 'Usuario')}</strong> está editando la descripción
         <div class="activity-date">Ahora</div>
         <div class="activity-description">${esc(draft).replace(/\n/g, '<br>')}</div>
       </div>
@@ -18629,14 +19268,14 @@
         const kind = h.kind || 'descripcion';
         let verb, emptyText;
         if (kind === 'vencimiento') {
-          verb = text ? 'establecio el vencimiento' : 'quito el vencimiento';
+          verb = text ? 'estableció el vencimiento' : 'quitó el vencimiento';
           emptyText = 'Sin vencimiento';
         } else if (kind === 'comentario') {
-          verb = 'agrego un comentario';
-          emptyText = 'Comentario vacio';
+          verb = 'agregó un comentario';
+          emptyText = 'Comentario vacío';
         } else {
-          verb = 'guardo una descripcion';
-          emptyText = 'Descripcion vacia';
+          verb = 'guardó una descripción';
+          emptyText = 'Descripción vacía';
         }
         return `
       <div class="activity-item">
@@ -18653,12 +19292,12 @@
     <div class="activity-item">
       <div class="activity-avatar" style="${avatarStyle(actor)}">${avatarText(actor)}</div>
       <div>
-        <strong>${esc(name)}</strong> ${card ? 'anadio esta tarjeta a ' + statusText(card.estado) : 'esta creando esta tarjeta'}
+        <strong>${esc(name)}</strong> ${card ? 'añadió esta tarjeta a ' + statusText(card.estado) : 'está creando esta tarjeta'}
         <div class="activity-date">${esc(date)}</div>
       </div>
     </div>
     ${draftItem}
-    ${historyItems || (draftItem ? '' : '<div class="activity-empty">Sin descripciones guardadas todavia.</div>')}
+    ${historyItems || (draftItem ? '' : '<div class="activity-empty">Todavía no hay comentarios ni descripciones.</div>')}
   `;
 
       // Update latest comment in Ventas chat mode
@@ -18730,7 +19369,7 @@
       if (!list) return;
       syncAttachmentsButton();
       if (!modalAttachments.length) {
-        list.innerHTML = '<div style="color:var(--muted);font-size:0.66rem;margin-bottom:0.4rem">Sin archivos adjuntos.</div>';
+        list.innerHTML = '<div class="attachment-empty" style="color:var(--muted);font-size:0.66rem;margin-bottom:0.4rem">Todavía no hay archivos adjuntos.</div>';
         return;
       }
       list.innerHTML = modalAttachments.map(att => `
@@ -18810,6 +19449,8 @@
       const autoActive = !!editingId;
       if (saveBtn) saveBtn.style.display = autoActive ? 'none' : '';
       if (cancelBtn) cancelBtn.textContent = autoActive ? 'Cerrar' : 'Cancelar';
+      const hint = $('card-save-hint');
+      if (hint) hint.hidden = !autoActive;
     }
 
     async function saveCard() {
