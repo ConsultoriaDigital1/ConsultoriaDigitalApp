@@ -13,9 +13,12 @@
       try { v = localStorage.getItem('cd-ui'); } catch (e) { }
       document.documentElement.dataset.ui = 'lima';
       document.documentElement.dataset.tone = v === 'claro' ? 'claro' : 'oscuro';
+      // Menú lateral plegado o abierto: se aplica antes de pintar para que no salte al cargar.
+      try { document.documentElement.dataset.rail = localStorage.getItem('cd-rail') === 'plegado' ? 'plegado' : 'abierto'; } catch (e) { }
     })();
   </script>
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -9372,7 +9375,9 @@
     @media (min-width: 701px) {
       html[data-ui="lima"] {
         --rail-w: 15rem;
+        --rail-min: 4.55rem;
         --rail-gap: 1rem;
+        --rail-move: 340ms cubic-bezier(.32, .72, 0, 1);
         /* La barra superior arranca a la altura de la barra lateral: margen + botones + aire */
         --topnav-h: 3.8rem;
       }
@@ -9394,8 +9399,10 @@
         box-sizing: border-box;
         padding: 4.7rem 0.85rem 0.85rem;
         border-radius: 1.6rem;
-        background: var(--ink) url("logo.webp") no-repeat center -1.8rem / 12.2rem auto;
-        overflow-y: auto;
+        background: none;
+        overflow: hidden auto;
+        scrollbar-width: none;
+        contain: strict;
         z-index: 150;
       }
       html[data-ui="lima"] .mobile-nav-tab {
@@ -9415,11 +9422,93 @@
         transition: background-color 150ms ease, color 150ms ease;
       }
       html[data-ui="lima"] .mobile-nav-tab .ico-ph { font-size: 1.05rem; }
-      html[data-ui="lima"] .mobile-nav-tab:hover { background: var(--ink-2); color: #ffffff; }
-      html[data-ui="lima"] .mobile-nav-tab.active { background: var(--lime); color: var(--ink); }
+      html[data-ui="lima"] .mobile-nav-tab { position: relative; isolation: isolate; }
+      html[data-ui="lima"] .mobile-nav-tab::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; transition: transform var(--rail-move), background-color 150ms ease; }
+      html[data-ui="lima"] .mobile-nav-tab:hover { color: #ffffff; }
+      html[data-ui="lima"] .mobile-nav-tab:hover::before { background: var(--ink-2); }
+      html[data-ui="lima"] .mobile-nav-tab.active { background: transparent; color: var(--ink); }
+      html[data-ui="lima"] .mobile-nav-tab.active::before { background: var(--lime); }
       html[data-ui="lima"] .mobile-nav-tab:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
       html[data-ui="lima"] .topnav,
       html[data-ui="lima"] .main-layout { margin-left: calc(var(--rail-w) + var(--rail-gap) * 2); }
+
+      /* Menú plegado: queda solo la columna de íconos, que no se mueven de lugar.
+         El menú conserva su ancho: el fondo negro y las pastillas se deslizan con transform (lo hace
+         la placa de video) y al final un recorte deja libre el tablero. No animar anchos acá: se traba. */
+      html[data-ui="lima"] { --rail-fold: calc(var(--rail-min) - var(--rail-w)); }
+      html[data-ui="lima"] .rail-panel { display: block; position: fixed; z-index: 149; left: var(--rail-gap); top: var(--rail-gap); bottom: var(--rail-gap); width: var(--rail-w); border-radius: 1.6rem; overflow: hidden; contain: strict; pointer-events: none; }
+      html[data-ui="lima"] .rail-panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); transition: transform var(--rail-move); }
+      html[data-ui="lima"][data-rail="plegado"] .rail-panel::before,
+      html[data-ui="lima"][data-rail="plegado"] .mobile-nav-tab::before { transform: translateX(var(--rail-fold)); }
+      html[data-ui="lima"][data-rail="plegado"] .mobile-bottom-nav { clip-path: inset(0 calc(var(--rail-fold) * -1) 0 0); transition: clip-path 0s 340ms; }
+      html[data-ui="lima"][data-rail="plegado"] .mobile-nav-tab:focus-visible { outline: 0; }
+      html[data-ui="lima"][data-rail="plegado"] .mobile-nav-tab:focus-visible > .ico { outline: 2px solid currentColor; outline-offset: 5px; border-radius: 3px; }
+      html[data-ui="lima"][data-rail="plegado"] .topnav,
+      html[data-ui="lima"][data-rail="plegado"] .main-layout { margin-left: calc(var(--rail-min) + var(--rail-gap) * 2); }
+      html[data-ui="lima"] .mobile-nav-tab { white-space: nowrap; overflow: hidden; }
+      html[data-ui="lima"] .mobile-nav-tab > .ico { flex: none; }
+      html[data-ui="lima"] .mobile-nav-tab span,
+      html[data-ui="lima"] .rail-logo,
+      html[data-ui="lima"] .rail-iso,
+      html[data-ui="lima"] .rail-ag-body,
+      html[data-ui="lima"] .rail-agenda::before,
+      html[data-ui="lima"] .rail-ag-mini { transition: opacity 200ms ease 90ms; }
+      html[data-ui="lima"] .rail-logo { display: block; position: absolute; top: -1.8rem; left: 1.4rem; width: 12.2rem; max-width: none; pointer-events: none; }
+      html[data-ui="lima"] .rail-iso { display: block; position: absolute; top: 1.15rem; left: 1.075rem; width: 2.4rem; height: 2.4rem; pointer-events: none; }
+      html[data-ui="lima"]:not([data-rail="plegado"]) .rail-iso,
+      html[data-ui="lima"]:not([data-rail="plegado"]) .rail-ag-mini,
+      html[data-ui="lima"][data-rail="plegado"] .rail-logo,
+      html[data-ui="lima"][data-rail="plegado"] .rail-agenda::before,
+      html[data-ui="lima"][data-rail="plegado"] .rail-ag-body { opacity: 0; transition: opacity 110ms ease; }
+      html[data-ui="lima"][data-rail="plegado"] .mobile-nav-tab span { opacity: 0; transition: opacity 110ms ease; }
+
+      /* Nombre de la sección al pasar el mouse con el menú plegado */
+      html[data-ui="lima"] .rail-tip {
+        display: block;
+        position: fixed;
+        z-index: 152;
+        left: calc(var(--rail-min) + var(--rail-gap) + 0.6rem);
+        padding: 0.5rem 0.8rem;
+        border-radius: 0.7rem;
+        background: var(--ink);
+        color: #ffffff;
+        font: 600 0.78rem/1.2 var(--font-body);
+        white-space: nowrap;
+        box-shadow: 0 0 0 2px var(--rail-page);
+        pointer-events: none;
+        translate: 0 -50%;
+        animation: rail-tip 140ms ease both;
+      }
+      html[data-ui="lima"] .rail-tip[hidden] { display: none; }
+
+      /* Botón redondo sobre el borde del menú */
+      html[data-ui="lima"] { --rail-page: var(--lime); }
+      html[data-ui="lima"][data-tone="claro"] { --rail-page: #f3f4ec; }
+      html[data-ui="lima"] .rail-toggle {
+        display: grid;
+        place-items: center;
+        position: fixed;
+        z-index: 151;
+        top: calc(var(--rail-gap) + 3.55rem);
+        left: calc(var(--rail-gap) + var(--rail-w) - 0.9rem);
+        width: 1.8rem;
+        height: 1.8rem;
+        padding: 0;
+        border: 3px solid var(--rail-page);
+        border-radius: 50%;
+        background: var(--ink);
+        color: #ffffff;
+        cursor: pointer;
+        transition: transform var(--rail-move), background-color 150ms ease, color 150ms ease;
+      }
+      html[data-ui="lima"][data-rail="plegado"] .rail-toggle { transform: translateX(var(--rail-fold)); }
+      html[data-ui="lima"] .rail-toggle::before { content: ""; position: absolute; inset: -0.4rem; border-radius: 50%; }
+      html[data-ui="lima"] .rail-toggle:hover { background: var(--ink-3); color: var(--lime); }
+      html[data-ui="lima"] .rail-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+      html[data-ui="lima"] .rail-toggle svg { width: 0.8rem; height: 0.8rem; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+      html[data-ui="lima"] .rail-toggle span { display: block; transition: transform var(--rail-move); }
+      html[data-ui="lima"][data-rail="plegado"] .rail-toggle span { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { html[data-ui="lima"] { --rail-move: 1ms linear; } }
 
       /* El panel de equipos se desliza desde la izquierda: oculto del todo mientras está cerrado */
       html[data-ui="lima"] .sidebar { visibility: hidden; border-radius: 1.6rem; border-right: 0; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s 220ms; }
@@ -9599,13 +9688,21 @@
     html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard,
     html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .kcard,
     html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .kcard { background: #f1f2ea; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-item { background: #f1f2ea; border-color: #dcdfd2; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-item.in-progress { background: #fbf0dc; border-color: #e0b56a; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-item-client { color: #59636d; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-item-text.progress,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-progress-btn.active { color: #8a5200; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-progress-btn { color: #4a545e; border-color: #aab2b0; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-undo-btn { color: #17683a; border-color: #6fae88; }
     html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard:hover { background: #e2e5d8; }
     html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard-title { color: var(--ink); }
     /* La columna de actividad de la ficha tiene fondo oscuro fijo: en claro usa el gris papel */
     html[data-ui="lima"][data-tone="claro"] .card-detail-activity { background: var(--bg2); }
 
     /* ── Lima/Claro: equipos en la barra superior, "Próximos eventos" en la barra lateral y /config ── */
-    .team-chips, .rail-agenda { display: none; }
+    .team-chips, .rail-agenda, .rail-logo, .rail-iso, .rail-panel, .rail-toggle, .rail-tip { display: none; }
+    @keyframes rail-tip { from { opacity: 0; transform: translateX(-6px); } }
     .config-dialog { width: min(92vw, 30rem); margin: auto; padding: 1.4rem; border: 1px solid var(--border2); border-radius: var(--r-lg); background: var(--surface); color: var(--text); }
     .config-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
     .config-dialog h2 { margin: 0 0 0.35rem; font: 800 1.15rem var(--font-disp); color: var(--text-hi); }
@@ -9636,18 +9733,25 @@
       html[data-ui="lima"] .team-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
       /* El calendario del tablero pasa a la barra lateral */
+      html[data-ui="lima"] .rail-ag-body { display: flex; flex-direction: column; gap: 0.6rem; width: calc(var(--rail-w) - 3.4rem); }
+      html[data-ui="lima"] .rail-ag-mini { display: grid; place-items: center; position: absolute; left: 0; width: 2.85rem; bottom: 0; height: 2.85rem; padding: 0; border: 0; border-radius: 0.85rem; background: var(--ink-2); color: #ffffff; font-size: 1.05rem; cursor: pointer; }
+      html[data-ui="lima"] .rail-ag-mini:hover { background: var(--ink-3); }
+      html[data-ui="lima"] .rail-ag-mini:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+      html[data-ui="lima"] .rail-ag-mini b { position: absolute; top: 0.2rem; right: 0.2rem; min-width: 1.05rem; padding: 0 0.25rem; border-radius: 999px; background: var(--lime); color: var(--ink); font: 800 0.62rem/1.05rem var(--font-body); text-align: center; }
+      html[data-ui="lima"] .rail-ag-mini b:empty { display: none; }
       html[data-ui="lima"] #tab-clientes .clientes-agenda { display: none; }
       html[data-ui="lima"] .rail-agenda {
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
+        display: block;
+        position: relative;
+        overflow: hidden;
         flex: none;
         margin-top: auto;
         padding: 0.85rem;
         border-radius: 1.1rem;
-        background: var(--ink-2);
         color: #ffffff;
+        isolation: isolate;
       }
+      html[data-ui="lima"] .rail-agenda::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ink-2); }
       html[data-ui="lima"] .mobile-bottom-nav .mobile-nav-tab:last-of-type { margin-bottom: 0.8rem; }
       .rail-ag-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
       .rail-ag-head strong { font: 700 0.86rem var(--font-lima); }
@@ -10176,7 +10280,10 @@
 
       </main>
     </div>
-    <nav class="mobile-bottom-nav" aria-label="Navegación principal">
+    <div class="rail-panel" aria-hidden="true"></div>
+    <nav class="mobile-bottom-nav" id="main-nav" aria-label="Navegación principal">
+      <img class="rail-logo" src="logo.webp" alt="" />
+      <img class="rail-iso" src="favicon.svg?v=2" alt="" />
       <button class="mobile-nav-tab" data-tab="inicio" onclick="switchTab('inicio')" style="display:none"><i class="ico-ph" data-ico="home"></i><span>Inicio</span></button>
       <button class="mobile-nav-tab" data-tab="cronograma" onclick="switchTab('cronograma')" style="display:none"><i class="ico-ph" data-ico="calendar"></i><span>Cronograma</span></button>
       <button class="mobile-nav-tab" data-tab="estadisticas" onclick="switchTab('estadisticas')" style="display:none"><i class="ico-ph" data-ico="chart"></i><span>Estadísticas</span></button>
@@ -10192,6 +10299,7 @@
         <i class="ico-ph" data-ico="receipt"></i><span>Ventas</span>
       </button>
       <section class="rail-agenda" id="rail-agenda" aria-label="Próximos eventos">
+        <div class="rail-ag-body">
         <div class="rail-ag-head"><strong>Próximos eventos</strong><span id="rail-ag-count">0</span></div>
         <div class="rail-ag-views" role="group" aria-label="Vista de eventos">
           <button type="button" data-rail-view="resumen" aria-pressed="true" onclick="setRailAgendaView('resumen')">Resumen</button>
@@ -10202,8 +10310,14 @@
           <button type="button" onclick="openEventModal()">+ Evento</button>
           <button type="button" data-tab="calendario" onclick="switchTab('calendario')">Ver calendario</button>
         </div>
+        </div>
+        <button type="button" class="rail-ag-mini" aria-label="Próximos eventos: abrir el menú" onclick="setRailCollapsed(false)"><i class="ico-ph" data-ico="history"></i><b id="rail-ag-mini-count"></b></button>
       </section>
     </nav>
+    <button type="button" class="rail-toggle" id="rail-toggle" aria-controls="main-nav" onclick="setRailCollapsed(!railCollapsed())">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></span>
+    </button>
+    <div class="rail-tip" id="rail-tip" aria-hidden="true" hidden></div>
   </div>
 
   <!-- ═══════════════════════════════════════════
@@ -15652,6 +15766,52 @@
 
     // "Próximos eventos" de la barra lateral (estilos Lima y Claro): Resumen muestra los 3 más
     // cercanos; Detalle, todos con su descripción. La vista elegida se recuerda en el navegador.
+    // Menú lateral de escritorio: plegado (solo íconos) o abierto. Se recuerda en este navegador.
+    function railCollapsed() { return document.documentElement.dataset.rail === 'plegado'; }
+    function syncRailToggle() {
+      const label = railCollapsed() ? 'Abrir el menú' : 'Plegar el menú';
+      $('rail-toggle').title = label;
+      $('rail-toggle').setAttribute('aria-label', label);
+      $('rail-toggle').setAttribute('aria-expanded', String(!railCollapsed()));
+      // Lo que queda transparente tampoco recibe clics ni foco.
+      document.querySelector('.rail-ag-body').inert = railCollapsed();
+      document.querySelector('.rail-ag-mini').inert = !railCollapsed();
+    }
+    // El tablero se acomoda una sola vez y después se desliza con transform: animar su
+    // ancho recalculaba todas las tarjetas en cada cuadro y se trababa.
+    let railSlides = [];
+    function setRailCollapsed(collapsed) {
+      const moving = [document.querySelector('.topnav'), document.querySelector('.main-layout > .content')];
+      const before = moving.map(el => el.getBoundingClientRect().left);
+      railSlides.forEach(slide => slide.cancel());
+      document.documentElement.dataset.rail = collapsed ? 'plegado' : 'abierto';
+      try { localStorage.setItem('cd-rail', collapsed ? 'plegado' : 'abierto'); } catch (e) { }
+      syncRailToggle();
+      hideRailTip();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { railSlides = []; return; }
+      railSlides = moving.map((el, i) => {
+        const rect = el.getBoundingClientRect();
+        const offset = (before[i] - rect.left) * (el.offsetWidth / rect.width || 1); // compensa el zoom global
+        return el.animate([{ transform: `translateX(${offset}px)` }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.32, .72, 0, 1)' });
+      });
+    }
+    syncRailToggle();
+    // Con el menú plegado, el nombre de cada ícono aparece al costado.
+    function showRailTip(e) {
+      const item = railCollapsed() && e.target.closest('.mobile-nav-tab, .rail-ag-mini');
+      const tip = $('rail-tip');
+      tip.hidden = !item;
+      if (!item) return;
+      const nav = $('main-nav');
+      const inAgenda = item.classList.contains('rail-ag-mini');
+      const top = item.offsetTop + (inAgenda ? $('rail-agenda').offsetTop : 0);
+      tip.textContent = inAgenda ? 'Próximos eventos' : item.textContent.trim();
+      tip.style.top = nav.offsetTop + top - nav.scrollTop + item.offsetHeight / 2 + 'px';
+    }
+    function hideRailTip() { $('rail-tip').hidden = true; }
+    ['pointerover', 'focusin'].forEach(type => $('main-nav').addEventListener(type, showRailTip));
+    ['pointerleave', 'focusout', 'scroll', 'click'].forEach(type => $('main-nav').addEventListener(type, hideRailTip));
+
     let railAgendaView = 'resumen';
     try { if (localStorage.getItem('cd-rail-agenda') === 'detalle') railAgendaView = 'detalle'; } catch (e) { }
     function setRailAgendaView(view) {
@@ -15664,6 +15824,7 @@
       if (!list || !currentUser) return;
       const items = agendaItems();
       $('rail-ag-count').textContent = items.length;
+      $('rail-ag-mini-count').textContent = items.length || '';
       document.querySelectorAll('[data-rail-view]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.railView === railAgendaView)));
       $('rail-agenda').dataset.view = railAgendaView;
       if (!items.length) {
