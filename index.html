@@ -9372,6 +9372,8 @@
         --ink-3: #2e353c;
         --rail-w: 15rem;
         --rail-gap: 1rem;
+        /* La barra superior arranca a la altura de la barra lateral: margen + botones + aire */
+        --topnav-h: 3.8rem;
         --font-lima: "Sora", "Nunito Sans", sans-serif;
       }
       html[data-ui="lima"] body,
@@ -9424,7 +9426,8 @@
       html[data-ui="lima"] .sidebar.open { visibility: visible; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), visibility 0s; }
 
       /* Barra superior sobre el lima */
-      html[data-ui="lima"] .topnav { background: transparent; border-bottom: 0; padding-right: var(--rail-gap); }
+      html[data-ui="lima"] .topnav { background: transparent; border-bottom: 0; align-items: flex-start; padding: var(--rail-gap) var(--rail-gap) 0 0; }
+      html[data-ui="lima"] .topnav-right { min-height: 2.3rem; align-items: center; }
       html[data-ui="lima"] .hamburger-btn span { background: var(--ink); }
       html[data-ui="lima"] .topnav-right { margin-left: auto; }
       html[data-ui="lima"] .user-pill,
@@ -9442,7 +9445,7 @@
       html[data-ui="lima"] #clientes-cbar {
         align-items: flex-end;
         min-height: 0;
-        padding: 0.6rem 0 1.1rem;
+        padding: 0.35rem 0 1.1rem;
         background: transparent;
         border-bottom: 0;
         box-shadow: none;
