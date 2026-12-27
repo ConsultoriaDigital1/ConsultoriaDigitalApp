@@ -6,13 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ConsultoriaDigital</title>
   <script>
-    // Estilo de la interfaz: "lima" (predeterminado), "claro" o "clasico". Se guarda por navegador.
-    // "claro" usa la misma distribución que "lima" (data-ui="lima") con data-tone="claro".
+    // Estilo de la interfaz: "lima" (predeterminado) o "claro". Se guarda por navegador.
+    // Los dos comparten la distribución (data-ui="lima"); "claro" agrega data-tone="claro".
     (function () {
       var v = 'lima';
-      try { v = localStorage.getItem('cd-ui') || 'lima'; } catch (e) { }
-      if (v !== 'clasico' && v !== 'claro') v = 'lima';
-      document.documentElement.dataset.ui = v === 'clasico' ? 'clasico' : 'lima';
+      try { v = localStorage.getItem('cd-ui'); } catch (e) { }
+      document.documentElement.dataset.ui = 'lima';
       document.documentElement.dataset.tone = v === 'claro' ? 'claro' : 'oscuro';
     })();
   </script>
@@ -9354,27 +9353,28 @@
     /* ═══════════════════════════════════════════
    ESTILO DE LA INTERFAZ: "LIMA"
    Fondo lima, paneles negros redondeados y menú en barra lateral.
-   Todo va bajo html[data-ui="lima"] y solo en escritorio, así el
-   estilo clásico y la vista de celular quedan exactamente como estaban.
+   En celular el menú baja a una barra flotante (bloque de 700px, más abajo).
    ═══════════════════════════════════════════ */
     .dd-ui { padding: 0.45rem 0.7rem 0.55rem; }
     .dd-ui-label { display: block; font-size: 0.62rem; font-weight: 700; color: var(--muted); margin-bottom: 0.35rem; }
-    .dd-ui-opts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--border); }
+    .dd-ui-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: var(--bg2); border: 1px solid var(--border); }
     .dd-ui-opts button { border: 0; border-radius: 7px; padding: 0.4rem 0.3rem; background: transparent; color: var(--text); font: 600 0.7rem var(--font-body); cursor: pointer; }
     .dd-ui-opts button:hover { color: var(--text-hi); }
     .dd-ui-opts button[aria-pressed="true"] { background: var(--lime); color: #14181c; }
-    @media (max-width: 700px) { .dd-ui { display: none; } }
+
+    html[data-ui="lima"] {
+      --ink: #14181c;
+      --ink-2: #242a30;
+      --ink-3: #2e353c;
+      --font-lima: "Sora", "Nunito Sans", sans-serif;
+    }
 
     @media (min-width: 701px) {
       html[data-ui="lima"] {
-        --ink: #14181c;
-        --ink-2: #242a30;
-        --ink-3: #2e353c;
         --rail-w: 15rem;
         --rail-gap: 1rem;
         /* La barra superior arranca a la altura de la barra lateral: margen + botones + aire */
         --topnav-h: 3.8rem;
-        --font-lima: "Sora", "Nunito Sans", sans-serif;
       }
       html[data-ui="lima"] body,
       html[data-ui="lima"] #app { background: var(--lime); }
@@ -9562,49 +9562,47 @@
     }
 
     /* ── Modo claro del estilo "lima": misma distribución, fondo papel y paneles blancos ── */
-    @media (min-width: 701px) {
-      html[data-ui="lima"][data-tone="claro"] {
-        --bg: #ffffff;
-        --bg2: #f3f4ec;
-        --surface: #ffffff;
-        --surface2: #f1f2ea;
-        --surface3: #e2e5d8;
-        --border: rgba(20, 24, 28, 0.12);
-        --border2: rgba(20, 24, 28, 0.22);
-        --text: #3a4149;
-        --text-hi: #14181c;
-        --muted: #5b6470;
-        --shadow: 0 4px 16px rgba(20, 24, 28, 0.12);
-        --shadow-lg: 0 16px 48px rgba(20, 24, 28, 0.2);
-        color-scheme: light;
-      }
-      html[data-ui="lima"][data-tone="claro"] body,
-      html[data-ui="lima"][data-tone="claro"] #app { background: #f3f4ec; }
-      html[data-ui="lima"][data-tone="claro"] #clientes-cbar .cbar-sub { color: #3a4149; }
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-pendientes,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .clientes-agenda { background: #ffffff; box-shadow: 0 1px 0 rgba(20, 24, 28, 0.06); }
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .col-title,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-title,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-title { color: var(--ink); }
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .col-badge,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .col-badge,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-count {
-        padding: 0.15rem 0.7rem;
-        border-radius: 999px;
-        background: var(--lime);
-        color: var(--ink);
-        font-size: 1.15rem;
-      }
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .kcard,
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .kcard { background: #f1f2ea; }
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard:hover { background: #e2e5d8; }
-      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard-title { color: var(--ink); }
-      /* La columna de actividad de la ficha tiene fondo oscuro fijo: en claro usa el gris papel */
-      html[data-ui="lima"][data-tone="claro"] .card-detail-activity { background: var(--bg2); }
+    html[data-ui="lima"][data-tone="claro"] {
+      --bg: #ffffff;
+      --bg2: #f3f4ec;
+      --surface: #ffffff;
+      --surface2: #f1f2ea;
+      --surface3: #e2e5d8;
+      --border: rgba(20, 24, 28, 0.12);
+      --border2: rgba(20, 24, 28, 0.22);
+      --text: #3a4149;
+      --text-hi: #14181c;
+      --muted: #5b6470;
+      --shadow: 0 4px 16px rgba(20, 24, 28, 0.12);
+      --shadow-lg: 0 16px 48px rgba(20, 24, 28, 0.2);
+      color-scheme: light;
     }
+    html[data-ui="lima"][data-tone="claro"] body,
+    html[data-ui="lima"][data-tone="claro"] #app { background: #f3f4ec; }
+    html[data-ui="lima"][data-tone="claro"] #clientes-cbar .cbar-sub { color: #3a4149; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-pendientes,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .clientes-agenda { background: #ffffff; box-shadow: 0 1px 0 rgba(20, 24, 28, 0.06); }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .col-title,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-title,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-title { color: var(--ink); }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .col-badge,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .col-badge,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-count {
+      padding: 0.15rem 0.7rem;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 1.15rem;
+    }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .kcard,
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .kcard { background: #f1f2ea; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard:hover { background: #e2e5d8; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .kcard-title { color: var(--ink); }
+    /* La columna de actividad de la ficha tiene fondo oscuro fijo: en claro usa el gris papel */
+    html[data-ui="lima"][data-tone="claro"] .card-detail-activity { background: var(--bg2); }
 
     /* ── Lima/Claro: equipos en la barra superior, "Próximos eventos" en la barra lateral y /config ── */
     .team-chips, .rail-agenda { display: none; }
@@ -9674,28 +9672,179 @@
       .rail-ag-foot button { min-height: 2.1rem; border: 1px solid #5b6470; border-radius: 999px; background: transparent; color: #ffffff; font: 600 0.7rem var(--font-body); cursor: pointer; }
       .rail-ag-foot button:first-child { border-color: var(--lime); background: var(--lime); color: var(--ink); }
       .rail-ag-foot button:hover { border-color: #ffffff; }
+    }
 
-      /* Claro: tablas con fondo oscuro fijo y textos en lima, que sobre blanco no se leen */
-      html[data-ui="lima"][data-tone="claro"] .admin-table tbody td { background: var(--surface); }
-      html[data-ui="lima"][data-tone="claro"] .admin-table tbody tr:hover td { background: var(--surface2); }
-      html[data-ui="lima"][data-tone="claro"] .admin-table tbody td:first-child { border-left-color: rgba(20, 24, 28, 0.28); }
-      html[data-ui="lima"][data-tone="claro"] .kcard-sales-chip--interes .chip-label,
-      html[data-ui="lima"][data-tone="claro"] .metric-ingresos .admin-metric-icon,
-      html[data-ui="lima"][data-tone="claro"] .clients-table tbody tr.row-click:hover .ct-name,
-      html[data-ui="lima"][data-tone="claro"] .contactados-follow-btn,
-      html[data-ui="lima"][data-tone="claro"] .client-section-head .chev,
-      html[data-ui="lima"][data-tone="claro"] .trello-action.has-pauta,
-      html[data-ui="lima"][data-tone="claro"] .activity-tab-btn.active { color: #4d5b00; border-bottom-color: #4d5b00; }
-      /* Análisis en claro: los números en lima van como etiqueta con borde y las barras con contorno */
-      html[data-ui="lima"][data-tone="claro"] .an-tile b {
-        display: inline-block;
-        padding: 0 0.45rem;
-        border-radius: 0.5rem;
-        background: var(--lime);
-        box-shadow: inset 0 0 0 1.5px var(--ink);
-        color: var(--ink);
+    /* Claro: tablas con fondo oscuro fijo y textos en lima, que sobre blanco no se leen */
+    html[data-ui="lima"][data-tone="claro"] .admin-table tbody td { background: var(--surface); }
+    html[data-ui="lima"][data-tone="claro"] .admin-table tbody tr:hover td { background: var(--surface2); }
+    html[data-ui="lima"][data-tone="claro"] .admin-table tbody td:first-child { border-left-color: rgba(20, 24, 28, 0.28); }
+    html[data-ui="lima"][data-tone="claro"] .kcard-sales-chip--interes .chip-label,
+    html[data-ui="lima"][data-tone="claro"] .metric-ingresos .admin-metric-icon,
+    html[data-ui="lima"][data-tone="claro"] .clients-table tbody tr.row-click:hover .ct-name,
+    html[data-ui="lima"][data-tone="claro"] .contactados-follow-btn,
+    html[data-ui="lima"][data-tone="claro"] .client-section-head .chev,
+    html[data-ui="lima"][data-tone="claro"] .trello-action.has-pauta,
+    html[data-ui="lima"][data-tone="claro"] .activity-tab-btn.active { color: #4d5b00; border-bottom-color: #4d5b00; }
+    /* Análisis en claro: los números en lima van como etiqueta con borde y las barras con contorno */
+    html[data-ui="lima"][data-tone="claro"] .an-tile b {
+      display: inline-block;
+      padding: 0 0.45rem;
+      border-radius: 0.5rem;
+      background: var(--lime);
+      box-shadow: inset 0 0 0 1.5px var(--ink);
+      color: var(--ink);
+    }
+    html[data-ui="lima"][data-tone="claro"] #analisis-root svg rect[fill="#d5f114"] { stroke: var(--ink); stroke-width: 1; }
+
+    /* Administración vive dentro de Clientes, pero va sobre un panel como las demás secciones */
+    html[data-ui="lima"] #tab-clientes[data-team="admin"] .clientes-body { border-radius: 1.6rem; background: var(--bg); }
+    html[data-ui="lima"] .btn-filter.active { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+
+    /* Claro: celestes y fondos pensados para el modo oscuro */
+    html[data-ui="lima"][data-tone="claro"] .admin-metric { border-color: transparent; background: #f1f2ea; }
+    html[data-ui="lima"][data-tone="claro"] .admin-metric:hover,
+    html[data-ui="lima"][data-tone="claro"] .admin-metric.active { border-color: rgba(20, 24, 28, 0.28); background: #e2e5d8; }
+    html[data-ui="lima"][data-tone="claro"] .admin-metric-link,
+    html[data-ui="lima"][data-tone="claro"] .activity-date,
+    html[data-ui="lima"][data-tone="claro"] .agenda-sync-btn { color: #1d5fbf; }
+    html[data-ui="lima"][data-tone="claro"] .kcard-sales-cuit.is-missing { color: #8a5a00; }
+    html[data-ui="lima"][data-tone="claro"] .note-ico { background: var(--ink); }
+    html[data-ui="lima"][data-tone="claro"] .btn-saldo { color: #5b3fb0; }
+    html[data-ui="lima"][data-tone="claro"] .btn-factura { color: #8a5a00; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-item { background: #f1f2ea; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-item-title { color: var(--ink); }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-item-meta { color: #5b6470; }
+    html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-count { border-color: transparent; background: #e2e5d8; color: var(--ink); }
+    html[data-ui="lima"][data-tone="claro"] .statistics-client-button .statistics-client-open,
+    html[data-ui="lima"][data-tone="claro"] .audit-entry summary,
+    html[data-ui="lima"][data-tone="claro"] .ws-eyebrow,
+    html[data-ui="lima"][data-tone="claro"] .ws-number { color: #1d5fbf; }
+
+    /* ── Celular: mismo lenguaje que en escritorio. Fondo lima (o papel), paneles
+       redondeados y el menú en una barra negra flotante abajo ── */
+    @media (max-width: 700px) {
+      html[data-ui="lima"] {
+        --m-gap: 10px;
+        --m-nav: 72px;
+        --topnav-h: 60px;
       }
-      html[data-ui="lima"][data-tone="claro"] #analisis-root svg rect[fill="#d5f114"] { stroke: var(--ink); stroke-width: 1; }
+      html[data-ui="lima"] body,
+      html[data-ui="lima"] #app { background: var(--lime); }
+      html[data-ui="lima"][data-tone="claro"] body,
+      html[data-ui="lima"][data-tone="claro"] #app { background: #f3f4ec; }
+      html[data-ui="lima"] #app { height: calc(100dvh / var(--zoom)); }
+
+      /* Barra superior */
+      html[data-ui="lima"] .topnav { height: var(--topnav-h); padding: 0 var(--m-gap); gap: 8px; background: transparent; border-bottom: 0; }
+      html[data-ui="lima"] .topnav .brand { padding: 0 14px; height: 44px; border-radius: 999px; background: var(--ink); }
+      html[data-ui="lima"] .hamburger-btn { width: 44px; height: 44px; margin: 0; border-radius: 50%; background: var(--ink); align-items: center; justify-content: center; }
+      html[data-ui="lima"] .hamburger-btn span { background: #ffffff; }
+      html[data-ui="lima"] .topnav-right { margin-left: auto; gap: 8px; }
+      html[data-ui="lima"] .global-whatsapp-btn { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ink); color: #ffffff; }
+      html[data-ui="lima"] .user-pill { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ink); }
+
+      /* Menú de abajo */
+      html[data-ui="lima"] .main-layout { height: calc(100% - var(--topnav-h) - var(--m-nav) - var(--m-gap) - env(safe-area-inset-bottom)); }
+      html[data-ui="lima"] .mobile-bottom-nav {
+        left: var(--m-gap);
+        right: var(--m-gap);
+        bottom: calc(var(--m-gap) + env(safe-area-inset-bottom));
+        height: calc(var(--m-nav) - var(--m-gap));
+        padding: 6px;
+        gap: 4px;
+        border: 0;
+        border-radius: 20px;
+        background: var(--ink);
+        box-shadow: none;
+        backdrop-filter: none;
+        scrollbar-width: none;
+      }
+      html[data-ui="lima"] .mobile-bottom-nav::-webkit-scrollbar { display: none; }
+      html[data-ui="lima"] .mobile-nav-tab { flex: 1 0 92px; border-radius: 15px; color: #c3cad2; font-weight: 700; }
+      html[data-ui="lima"] .mobile-nav-tab.active { background: var(--lime); color: var(--ink); }
+
+      /* Cada sección es un panel redondeado */
+      html[data-ui="lima"] .content { padding: 0 var(--m-gap) var(--m-gap); }
+      html[data-ui="lima"] .tab-panel { background: var(--bg); border-radius: 22px; overflow: hidden; }
+      html[data-ui="lima"] .sidebar { background: var(--ink); border-right: 0; border-radius: 0 22px 22px 0; --text: #c3cad2; --text-hi: #ffffff; --muted: #a3adb8; --surface2: var(--ink-2); --surface: var(--ink-2); }
+
+      html[data-ui="lima"] .sidebar:not(.open) { visibility: hidden; box-shadow: none; }
+      html[data-ui="lima"] .sidebar .sb-btn.active { background: var(--lime) !important; color: var(--ink) !important; }
+
+      /* Encabezado de las secciones: título arriba y botones en una fila que se desliza */
+      html[data-ui="lima"] .tab-panel:not(#tab-clientes) > .cbar { flex-wrap: wrap; gap: 10px; padding: 16px; }
+      html[data-ui="lima"] .tab-panel:not(#tab-clientes) > .cbar > div:first-child { flex: 1 1 100%; }
+      html[data-ui="lima"] .tab-panel:not(#tab-clientes) > .cbar .cbar-title { font: 800 1.25rem/1.1 var(--font-lima); letter-spacing: -0.03em; }
+      html[data-ui="lima"] .tab-panel:not(#tab-clientes) > .cbar > div:nth-child(2) { width: 100%; margin-left: 0 !important; flex-wrap: nowrap !important; justify-content: flex-start !important; overflow-x: auto; scrollbar-width: none; }
+      html[data-ui="lima"] .tab-panel:not(#tab-clientes) > .cbar .btn { flex: none; min-height: calc(40px / var(--zoom)); border-radius: 999px; white-space: nowrap; }
+      html[data-ui="lima"] #cal-prev-btn { order: -2; }
+      html[data-ui="lima"] #cal-next-btn { order: -1; }
+      html[data-ui="lima"] .an-chat-boton { bottom: 96px; }
+
+      /* Clientes: título y botones directo sobre el fondo */
+      html[data-ui="lima"] #tab-clientes,
+      html[data-ui="lima"] #tab-clientes[data-team="desarrollo"],
+      html[data-ui="lima"] #tab-clientes .clientes-body { background: transparent; border-radius: 0; }
+      html[data-ui="lima"] #clientes-cbar { padding: 4px 4px 10px; background: transparent; border-bottom: 0; box-shadow: none; }
+      html[data-ui="lima"] #clientes-cbar::before { display: none; }
+      html[data-ui="lima"] #clientes-cbar .cbar-title { font: 800 1.5rem/1.05 var(--font-lima); letter-spacing: -0.04em; color: var(--ink); }
+      html[data-ui="lima"] #clientes-cbar .cbar-sub { font-weight: 600; color: #2f3a00; }
+      html[data-ui="lima"] #clientes-cbar .cbar-sub::before { background: var(--ink); box-shadow: none; }
+      html[data-ui="lima"][data-tone="claro"] #clientes-cbar .cbar-sub { color: #3a4149; }
+      html[data-ui="lima"] #clientes-cbar .btn { border: 2px solid var(--ink); border-radius: 999px; background-color: transparent; color: var(--ink); font-weight: 700; box-shadow: none; }
+      html[data-ui="lima"] #clientes-cbar #btn-my-clients[aria-pressed="true"],
+      html[data-ui="lima"] #clientes-cbar #btn-new-card { background: var(--ink); color: var(--lime); }
+      html[data-ui="lima"] #clientes-cbar > div:last-child { display: flex !important; flex-wrap: nowrap !important; margin: 0 calc(var(--m-gap) * -1 - 4px) !important; padding: 0 calc(var(--m-gap) + 4px); width: auto; overflow-x: auto; scrollbar-width: none; }
+      html[data-ui="lima"] #clientes-cbar > div:last-child .btn { flex: none; width: auto; padding: 0 1rem; white-space: nowrap; }
+      html[data-ui="lima"] #clientes-cbar > div:last-child { flex: 1 0 calc(100% + var(--m-gap) * 2 + 8px); max-width: none; }
+      html[data-ui="lima"] #tab-clientes { overflow: hidden; margin: 0 calc(var(--m-gap) * -1); padding: 0 var(--m-gap); }
+      html[data-ui="lima"] #clientes-cbar #filter-user-select { padding: 0 0.8rem; }
+      html[data-ui="lima"] #clientes-cbar select.btn option { background: var(--ink); color: #ffffff; }
+
+      html[data-ui="lima"] .clientes-mobile-controls { padding: 0 0 10px; border-bottom: 0; background: transparent; }
+      html[data-ui="lima"] .clientes-mobile-views { border-radius: 999px; background: var(--ink); }
+      html[data-ui="lima"] .clientes-mobile-views button { border-radius: 999px; color: #c3cad2; }
+      html[data-ui="lima"] .clientes-mobile-views button[aria-pressed="true"] { background: var(--lime); color: var(--ink); box-shadow: none; }
+      html[data-ui="lima"] .clientes-mobile-filters input,
+      html[data-ui="lima"] .clientes-mobile-filters select { padding: 0 0.8rem; border: 0; border-radius: 999px; background-color: var(--ink); color: #ffffff; }
+      html[data-ui="lima"] .clientes-mobile-filters input::placeholder { color: #a3adb8; }
+      html[data-ui="lima"][data-tone="claro"] .clientes-mobile-filters input,
+      html[data-ui="lima"][data-tone="claro"] .clientes-mobile-filters select { background-color: #ffffff; color: var(--ink); }
+      html[data-ui="lima"][data-tone="claro"] .clientes-mobile-filters input::placeholder { color: #5b6470; }
+
+      html[data-ui="lima"] #tab-clientes #kanban-board.kanban-wrap { padding: 0; border-radius: 22px; scrollbar-width: none; }
+      html[data-ui="lima"] #tab-clientes .kanban-col,
+      html[data-ui="lima"] #tab-clientes .kanban-pendientes,
+      html[data-ui="lima"] #tab-clientes .clientes-agenda { border: 0; border-radius: 22px; background: var(--ink); box-shadow: none; }
+      html[data-ui="lima"] #tab-clientes .kanban-col::before,
+      html[data-ui="lima"] #tab-clientes .kanban-pendientes::before,
+      html[data-ui="lima"] #tab-clientes .clientes-agenda::before { display: none; }
+      html[data-ui="lima"] #tab-clientes .col-head { align-items: center; padding: 1rem 1rem 0.6rem; }
+      html[data-ui="lima"] #tab-clientes .col-title,
+      html[data-ui="lima"] #tab-clientes .pend-title,
+      html[data-ui="lima"] #tab-clientes .agenda-title { font-family: var(--font-lima); font-weight: 700; color: #ffffff; }
+      html[data-ui="lima"] #tab-clientes .col-title { font-size: 0.8rem; }
+      html[data-ui="lima"] #tab-clientes .col-badge,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(3) .col-badge,
+      html[data-ui="lima"] #tab-clientes .pend-count { padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--lime); font: 800 1.5rem/1 var(--font-lima); }
+      html[data-ui="lima"] #tab-clientes .kcard,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(2) .kcard,
+      html[data-ui="lima"] #tab-clientes .kanban-col:nth-child(3) .kcard { border-color: transparent; border-radius: 15px; background: var(--ink-2); box-shadow: none; }
+      html[data-ui="lima"] #tab-clientes .add-card-btn { border-radius: 15px; }
+      html[data-ui="lima"] #tab-clientes .agenda-item { border-radius: 12px; background: var(--ink-2); text-align: left; }
+      html[data-ui="lima"] #tab-clientes .agenda-item-meta { display: block; margin-top: 3px; }
+      html[data-ui="lima"] #tab-clientes .agenda-add-event { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+      html[data-ui="lima"] #tab-clientes .pend-filter.active,
+      html[data-ui="lima"] #tab-clientes .pend-add-btn { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-pendientes,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .clientes-agenda { background: #ffffff; }
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .col-badge,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(2) .col-badge,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .kanban-col:nth-child(3) .col-badge,
+      html[data-ui="lima"][data-tone="claro"] #tab-clientes .pend-count { padding: 0.2rem 0.6rem; background: var(--lime); color: var(--ink); font-size: 1rem; }
     }
   </style>
 </head>
@@ -9768,16 +9917,6 @@
       <div class="brand">
         <img class="brand-logo-img" src="logo.webp" alt="consultor&iacute;a digital" aria-label="Ir a clientes"
           role="button" tabindex="0" onclick="goClientesHome()" onkeydown="onBrandLogoKeydown(event)" />
-        <div class="brand-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          </svg>
-        </div>
-        <span class="brand-text">CD</span>
       </div>
       <div class="team-chips" id="team-chips" role="group" aria-label="Filtrar por equipo">
         <button type="button" class="team-chip" data-team="all" onclick="filterTeam('all')">Todos</button>
@@ -9827,7 +9966,6 @@
         <div class="dd-ui-opts" role="group" aria-label="Estilo de la interfaz">
           <button type="button" data-ui-opt="lima" onclick="setUiStyle('lima')">Lima</button>
           <button type="button" data-ui-opt="claro" onclick="setUiStyle('claro')">Claro</button>
-          <button type="button" data-ui-opt="clasico" onclick="setUiStyle('clasico')">Clásico</button>
         </div>
       </div>
       <hr style="border:none;border-top:1px solid var(--border);margin:0.2rem 0">
@@ -14842,6 +14980,13 @@
     /* ─────────────────────────────────────────
        NAVIGATION
     ───────────────────────────────────────── */
+    // En celular el menú de abajo se desplaza: la pestaña activa siempre queda a la vista.
+    function showActiveMobileTab() {
+      const nav = document.querySelector('.mobile-bottom-nav');
+      const tab = nav && nav.querySelector('.mobile-nav-tab.active');
+      if (tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+    }
+
     function switchTab(tab) {
       if (moduleHidden(tab)) return;
       if (['inicio', 'cronograma', 'estadisticas', 'credenciales'].includes(tab) && !workspaceAllowed(tab)) return;
@@ -14856,6 +15001,7 @@
       if (tab === 'inicio') renderMarketingHome();
       if (['cronograma', 'estadisticas', 'credenciales'].includes(tab)) renderWorkspace(tab);
       document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+      showActiveMobileTab();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
       closeDD();
       if (tab === 'clientes') {
@@ -19968,19 +20114,16 @@
     }
 
     function toggleDD() { $('user-dd').classList.toggle('open'); }
-    // Estilo de la interfaz ("lima", "claro" o "clasico"): se aplica al instante y se recuerda en este navegador.
+    // Estilo de la interfaz ("lima" o "claro"): se aplica al instante y se recuerda en este navegador.
     function currentUiStyle() {
-      const root = document.documentElement.dataset;
-      if (root.ui === 'clasico') return 'clasico';
-      return root.tone === 'claro' ? 'claro' : 'lima';
+      return document.documentElement.dataset.tone === 'claro' ? 'claro' : 'lima';
     }
     function syncUiStyleButtons() {
       const current = currentUiStyle();
       document.querySelectorAll('[data-ui-opt]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.uiOpt === current)));
     }
     function setUiStyle(style) {
-      const next = ['clasico', 'claro'].includes(style) ? style : 'lima';
-      document.documentElement.dataset.ui = next === 'clasico' ? 'clasico' : 'lima';
+      const next = style === 'claro' ? 'claro' : 'lima';
       document.documentElement.dataset.tone = next === 'claro' ? 'claro' : 'oscuro';
       try { localStorage.setItem('cd-ui', next); } catch (e) { }
       syncUiStyleButtons();
