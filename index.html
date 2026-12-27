@@ -7144,12 +7144,34 @@
    NOTAS
    ═══════════════════════════════════════════ */
     /* Ventana de notas: ocupa casi toda la pantalla y difumina lo de atrás */
+    /* Ventana de notas: el fondo de la app con columnas como las del tablero */
     #notas-overlay {
-      padding: 2.5rem;
+      --nt-page: var(--lime);
+      --nt-panel: var(--ink);
+      --nt-card: var(--ink-2);
+      --nt-card-hi: var(--ink-3);
+      --nt-text: #d3dae1;
+      --nt-hi: #ffffff;
+      --nt-muted: #98a3ae;
+      --nt-line: rgba(255, 255, 255, 0.09);
+      --nt-num: var(--lime);
+      padding: 2rem;
       z-index: 600; /* por encima de la barra inferior del celular */
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(10, 12, 14, 0.5);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
+    }
+
+    html[data-tone="claro"] #notas-overlay {
+      --nt-page: #e9ecdd;
+      --nt-panel: #ffffff;
+      --nt-card: #f1f2ea;
+      --nt-card-hi: #e2e5d8;
+      --nt-text: #2b3238;
+      --nt-hi: #14181c;
+      --nt-muted: #59636d;
+      --nt-line: rgba(20, 24, 28, 0.1);
+      --nt-num: #14181c;
     }
 
     #notas-overlay .modal {
@@ -7157,26 +7179,75 @@
       height: 100%;
       max-height: 100%;
       overflow: hidden;
+      padding: 1.1rem;
+      border: 0;
+      border-radius: 2.1rem;
+      background: var(--nt-page);
     }
 
-    .notas-wrap {
-      flex: 1;
-      min-height: 0;
-      padding: 1.2rem 1.4rem;
-      display: flex;
-      gap: 1.1rem;
+    .notas-head { display: flex; align-items: center; gap: 1rem; padding: 0.1rem 0.3rem 0.9rem 0.6rem; color: var(--ink); }
+    .notas-head h2 { font: 800 1.7rem/1.1 var(--font-lima); letter-spacing: -0.05em; }
+    .notas-head p { margin-top: 0.15rem; font: 600 0.74rem/1.3 var(--font-body); }
+    .notas-close {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 2.45rem;
+      height: 2.45rem;
+      margin-left: auto;
+      border: 0;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 250ms cubic-bezier(.22, 1, .36, 1), color 150ms ease;
     }
+    .notas-close:hover { color: var(--lime); transform: rotate(90deg); }
+    .notas-close:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-    .notas-wrap .note-panel {
-      flex: 1 1 0;
-      min-width: 0;
-      min-height: 0;
-    }
+    .notas-tabs { display: none; }
+    #notas-overlay .notas-wrap { flex: 1; min-height: 0; display: flex; padding: 0; }
 
-    /* Las notas propias son las principales */
-    .notas-wrap .note-panel:first-child {
-      flex-grow: 1.7;
+    /* Barra entre dos notas: se arrastra para repartir el ancho */
+    .notas-split {
+      position: relative;
+      flex: none;
+      width: 1.1rem;
+      display: grid;
+      place-items: center;
+      cursor: col-resize;
+      touch-action: none;
+      outline: 0;
     }
+    .notas-split::before { content: ""; position: absolute; inset: 0 -0.3rem; z-index: 2; }
+    .notas-split i { width: 0.3rem; height: 2.6rem; border-radius: 1rem; background: var(--ink); opacity: 0.45; transition: height 250ms cubic-bezier(.22, 1, .36, 1), width 150ms ease, opacity 150ms ease; }
+    .notas-split:hover i,
+    .notas-split:focus-visible i,
+    .notas-split.is-dragging i { width: 0.4rem; height: 5.5rem; opacity: 1; }
+    .notas-split:focus-visible i { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .notas-split.is-even i { height: 100%; }
+    .notas-split output {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 3;
+      padding: 0.5rem 0.85rem;
+      border-radius: 2rem;
+      background: var(--lime);
+      color: var(--ink);
+      box-shadow: 0 0 0 3px var(--ink);
+      font: 800 0.8rem/1 var(--font-lima);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      transition: opacity 120ms ease, transform 250ms cubic-bezier(.3, 1.6, .5, 1);
+    }
+    .notas-split.is-dragging output { opacity: 1; transform: translate(-50%, -50%); }
+    .notas-wrap.is-dragging { cursor: col-resize; user-select: none; }
+    .notas-wrap.is-dragging .note-panel { pointer-events: none; transition: none; }
 
     .notas-btn {
       display: flex;
@@ -7206,19 +7277,19 @@
 
     @media (max-width: 900px) {
       #notas-overlay {
-        padding: 0.6rem;
+        padding: 0;
       }
 
-      .notas-wrap {
-        flex-direction: column;
-        overflow-y: auto;
-      }
-
-      .notas-wrap .note-panel,
-      .notas-wrap .note-panel:first-child {
-        flex: none;
-        min-height: 380px;
-      }
+      /* En pantallas chicas se ve una nota por vez, a pantalla completa */
+      #notas-overlay .modal { padding: 0.6rem; border-radius: 0; }
+      .notas-head { padding: 0.2rem 0.2rem 0.6rem 0.4rem; }
+      .notas-head h2 { font-size: 1.35rem; }
+      .notas-tabs { display: flex; gap: 0.25rem; margin-bottom: 0.6rem; padding: 0.25rem; border-radius: 2rem; background: var(--ink); }
+      .notas-tabs button { flex: 1 1 auto; min-width: 0; min-height: 2.1rem; padding: 0 0.4rem; overflow: hidden; border: 0; border-radius: 2rem; background: none; color: #d3dae1; font: 700 0.76rem var(--font-body); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+      .notas-tabs button[aria-pressed="true"] { background: var(--lime); color: var(--ink); }
+      .notas-tabs button:focus-visible { outline: 2px solid var(--lime); outline-offset: -3px; }
+      .notas-split, .note-grow, .note-charcount { display: none !important; }
+      .notas-wrap .note-panel:not(.is-current) { display: none; }
 
       .notas-btn {
         padding: 0.35rem;
@@ -7230,356 +7301,163 @@
     }
 
     .note-panel {
-      min-height: 380px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
+      flex: var(--w, 1) 1 0;
+      container-type: inline-size;
+      min-width: 0;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
-      transition: border-color 200ms, box-shadow 200ms;
+      border-radius: 1.6rem;
+      background: var(--nt-panel);
+      color: var(--nt-text);
+      transition: flex 420ms cubic-bezier(.22, 1, .36, 1);
+      animation: note-in 520ms cubic-bezier(.22, 1, .36, 1) both;
+      animation-delay: calc(60ms + var(--i, 0) * 70ms);
     }
 
-    .note-panel::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--na, var(--border2));
-      border-radius: var(--r-lg) var(--r-lg) 0 0;
-      pointer-events: none;
-    }
+    @keyframes note-in { from { opacity: 0; transform: translateY(2.2rem); } }
 
-    .note-panel:focus-within {
-      border-color: var(--border2);
-      box-shadow: var(--shadow);
-    }
+    .note-head { display: flex; align-items: center; gap: 0.7rem; padding: 1.05rem 1.1rem 0.9rem; }
 
-    .note-head {
-      padding: 1rem 1.1rem 0.9rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.8rem;
-      padding-top: 1.1rem;
-    }
+    .note-ico { display: grid; place-items: center; flex: none; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--lime); color: var(--ink); }
+    .note-ico .ico { width: 1.05rem; height: 1.05rem; stroke-width: 2; }
 
-    .note-head-left {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-    }
+    .note-names { flex: 1; min-width: 0; }
+    .note-title { overflow: hidden; color: var(--nt-hi); font: 700 1rem/1.2 var(--font-lima); letter-spacing: -0.03em; text-overflow: ellipsis; white-space: nowrap; }
+    .note-sub { margin-top: 0.1rem; overflow: hidden; color: var(--nt-muted); font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
+    .note-count { color: var(--nt-num); font: 800 1.7rem/1 var(--font-lima); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+    .note-count:empty { display: none; }
+    .note-count.pop { animation: note-pop 380ms cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes note-pop { 40% { transform: scale(1.35) rotate(-6deg); } }
 
-    .note-ico {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--r-sm);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--na, var(--text));
-    }
+    .note-grow { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; color: var(--nt-muted); font-size: 0.85rem; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+    .note-grow:hover, .note-grow[aria-pressed="true"] { background: var(--nt-card); color: var(--nt-hi); }
 
-    .note-ico .ico {
-      width: 15px;
-      height: 15px;
-      stroke-width: 2;
-    }
-
-    .note-title {
-      color: var(--text-hi);
-      font-weight: 800;
-      font-size: 0.88rem;
-    }
-
-    .note-sub {
-      color: var(--muted);
-      font-size: 0.7rem;
-      margin-top: 0.1rem;
-    }
-
-    .note-status {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      color: var(--muted);
-      font-size: 0.65rem;
-      white-space: nowrap;
-      padding-top: 3px;
-    }
-
-    .note-status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      background: var(--success);
-      transition: background 300ms;
-    }
-
-    .note-status-dot.saving {
-      background: var(--warn);
-      animation: pulse-dot 1s infinite;
-    }
-
-    .note-status-dot.error {
-      background: var(--danger);
-      animation: none;
-    }
+    .note-status { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; color: var(--nt-muted); font-size: 0.68rem; white-space: nowrap; }
+    .note-status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--success); transition: background 300ms; }
+    .note-status-dot.saving { background: var(--warn); animation: pulse-dot 1s infinite; }
+    .note-status-dot.error { background: var(--danger); animation: none; }
 
     @keyframes pulse-dot {
-
-      0%,
-      100% {
-        opacity: 1
-      }
-
-      50% {
-        opacity: 0.35
-      }
+      0%, 100% { opacity: 1 }
+      50% { opacity: 0.35 }
     }
 
+    @container (max-width: 14rem) {
+      .note-head { gap: 0.4rem; }
+      .note-head .note-ico { display: none; }
+      .note-count { font-size: 1.3rem; }
+    }
+
+    /* Nota plegada: queda una tira con el nombre en vertical */
+    .note-strip { display: none; }
+    @media (min-width: 901px) {
+      .note-panel.is-folded { flex: 0 0 3.5rem; }
+      .note-panel.is-folded > :not(.note-strip) { display: none; }
+      .note-panel.is-folded .note-strip {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.9rem;
+        width: 3.5rem;
+        padding: 0.6rem 0 1.1rem;
+        border: 0;
+        background: none;
+        color: var(--nt-hi);
+        font: 700 1rem/1 var(--font-lima);
+        letter-spacing: -0.03em;
+        cursor: pointer;
+        transition: background-color 150ms ease;
+      }
+      .note-strip:hover { background: var(--nt-card) !important; }
+      .note-strip:focus-visible { outline: 3px solid var(--nt-num); outline-offset: -5px; border-radius: 1.6rem; }
+      .note-strip b { writing-mode: vertical-rl; transform: rotate(180deg); }
+    }
+
+    /* Hoja rayada: cada renglón coincide con una línea de texto */
     .note-textarea {
+      --row: 1.7rem;
       flex: 1;
       width: 100%;
-      min-height: 280px;
-      padding: 1rem 1.1rem;
+      min-height: 0;
+      padding: 0.3rem 1.3rem 1rem;
       border: 0;
       resize: none;
       outline: none;
-      background: transparent;
-      color: var(--text);
-      font: 0.85rem/1.65 var(--font-body);
-      transition: background 150ms;
+      background: linear-gradient(var(--nt-line), var(--nt-line)) local 0 0.25rem / 100% var(--row);
+      background-image: linear-gradient(transparent calc(100% - 1px), var(--nt-line) 0);
+      color: var(--nt-text);
+      caret-color: var(--nt-num);
+      font: 500 0.88rem/var(--row) var(--font-body);
     }
 
-    .note-textarea:focus {
-      background: rgba(255, 255, 255, 0.018);
-    }
+    .note-textarea::placeholder { color: var(--nt-muted); }
 
-    .note-textarea::placeholder {
-      color: var(--muted);
-      opacity: 0.6;
-    }
+    .note-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; padding: 0.75rem 1rem 0.9rem; }
+    .note-tool { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 1.9rem; padding: 0 0.8rem; border: 0; border-radius: 2rem; background: var(--nt-card); color: var(--nt-hi); font: 700 0.72rem var(--font-body); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+    .note-tool:hover { background: var(--lime); color: var(--ink); }
+    .note-charcount { color: var(--nt-muted); font-size: 0.68rem; }
 
-    .note-footer {
-      padding: 0.42rem 1.1rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-    }
+    /* ─── Chat de equipo y administración ─── */
+    .note-chat { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 0.7rem; padding: 0.2rem 1rem 0.8rem; scrollbar-width: thin; scrollbar-color: var(--nt-card-hi) transparent; }
+    .note-chat > :first-child { margin-top: auto; } /* los mensajes se apoyan abajo */
 
-    .note-charcount {
-      color: var(--muted);
-      font-size: 0.63rem;
-      opacity: 0.65;
-    }
+    .note-day { align-self: center; padding: 0.22rem 0.75rem; border-radius: 2rem; background: var(--nt-card); color: var(--nt-muted); font-size: 0.66rem; font-weight: 700; }
 
-    /* ─── Note chat (team / admin) ─── */
-    .note-chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 0.75rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      min-height: 200px;
-    }
+    .note-msg { display: flex; align-items: flex-end; gap: 0.5rem; max-width: 92%; }
+    .note-msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .note-msg.cont { margin-top: -0.45rem; }
+    .note-ava { display: grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; color: #ffffff; font: 800 0.6rem/1 var(--font-body); }
+    .note-msg.mine .note-ava { display: none; }
+    .note-msg.has-next .note-ava { visibility: hidden; }
 
-    .note-msg {
-      display: flex;
-      flex-direction: column;
-      max-width: 82%;
-    }
+    .note-msg-body { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+    .note-msg.mine .note-msg-body { align-items: flex-end; }
+    .note-msg-author { margin: 0 0.35rem 0.2rem; color: var(--nt-muted); font-size: 0.68rem; font-weight: 700; }
+    .note-msg-time { font-weight: 500; font-variant-numeric: tabular-nums; }
 
-    .note-msg.mine {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
+    .note-bubble { padding: 0.5rem 0.85rem; border-radius: 1.1rem; background: var(--nt-card); color: var(--nt-hi); font: 500 0.84rem/1.45 var(--font-body); overflow-wrap: anywhere; }
+    .note-msg.mine .note-bubble { background: var(--lime); color: var(--ink); }
+    .note-msg.other:not(.has-next) .note-bubble { border-bottom-left-radius: 0.3rem; }
+    .note-msg.mine:not(.has-next) .note-bubble { border-bottom-right-radius: 0.3rem; }
+    .note-msg.is-new .note-bubble { animation: note-send 380ms cubic-bezier(.3, 1.5, .5, 1); transform-origin: 100% 100%; }
+    @keyframes note-send { from { opacity: 0; transform: translateY(1rem) scale(0.7); } }
 
-    .note-msg.other {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
+    .note-msg-actions { display: flex; flex: none; align-self: flex-end; opacity: 0; transition: opacity 120ms; }
+    .note-msg:hover .note-msg-actions,
+    .note-msg:focus-within .note-msg-actions { opacity: 1; }
+    @media (hover: none) { .note-msg-actions { opacity: 1; } }
+    .note-action-btn { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 0; border-radius: 50%; background: none; color: var(--nt-muted); font-size: 0.75rem; cursor: pointer; }
+    .note-action-btn:hover { background: var(--nt-card); color: var(--nt-hi); }
+    .note-action-btn.del:hover { background: var(--danger); color: #14181c; }
 
-    .note-bubble {
-      padding: 0.45rem 0.75rem;
-      border-radius: 11px;
-      font: 0.84rem/1.55 var(--font-body);
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
+    .note-msg:has(.note-edit-wrap) .note-msg-actions { display: none; }
+    .note-edit-wrap { display: flex; flex-direction: column; gap: 0.4rem; width: min(100%, 24rem); }
+    .note-edit-input { width: 100%; min-height: 4rem; padding: 0.5rem 0.8rem; border: 2px solid var(--nt-num); border-radius: 1rem; outline: 0; resize: vertical; background: var(--nt-card); color: var(--nt-hi); font: 500 0.84rem/1.45 var(--font-body); }
+    .note-edit-btns { display: flex; gap: 0.35rem; justify-content: flex-end; }
+    .note-edit-save, .note-edit-cancel { min-height: 1.9rem; padding: 0 0.9rem; border: 0; border-radius: 2rem; background: var(--nt-card); color: var(--nt-hi); font: 700 0.74rem var(--font-body); cursor: pointer; }
+    .note-edit-save { background: var(--lime); color: var(--ink); }
 
-    .note-msg.mine .note-bubble {
-      background: var(--surface2);
-      border-bottom-right-radius: 3px;
-      border-left: 2px solid var(--na, #60a5fa);
-    }
+    .note-chat-empty { margin: auto !important; display: grid; justify-items: center; gap: 0.6rem; max-width: 15rem; color: var(--nt-muted); font-size: 0.8rem; text-align: center; text-wrap: balance; }
+    .note-chat-empty .ico { width: 2rem; height: 2rem; color: var(--nt-num); stroke-width: 1.5; }
 
-    .note-msg.other .note-bubble {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 3px;
-    }
+    .note-input-row { display: flex; align-items: flex-end; gap: 0.4rem; margin: 0 0.8rem 0.8rem; padding: 0.3rem; border-radius: 1.4rem; background: var(--nt-card); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 150ms ease; }
+    .note-input-row:focus-within { box-shadow: inset 0 0 0 2px var(--nt-num); }
+    .note-chat-input { flex: 1; min-width: 0; height: 2.1rem; min-height: 2.1rem; max-height: 8rem; padding: 0.42rem 0.2rem 0.42rem 0.8rem; border: 0; outline: none; resize: none; field-sizing: content; background: none; color: var(--nt-hi); font: 500 0.84rem/1.26rem var(--font-body); }
+    @supports (field-sizing: content) { .note-chat-input { height: auto; } }
+    .note-chat-input::placeholder { color: var(--nt-muted); }
+    .note-send-btn { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border: 0; border-radius: 50%; background: var(--lime); color: var(--ink); font-size: 0.95rem; cursor: pointer; transition: transform 200ms cubic-bezier(.3, 1.6, .5, 1); }
+    .note-send-btn .ico { transform: rotate(90deg); stroke-width: 2.6; }
+    .note-send-btn:hover { transform: scale(1.1); }
+    .note-send-btn:active { transform: scale(0.92); }
+    .note-grow:focus-visible, .note-tool:focus-visible, .note-action-btn:focus-visible, .note-send-btn:focus-visible, .note-edit-btns button:focus-visible { outline: 2px solid var(--nt-num); outline-offset: 2px; }
 
-    .note-msg-author {
-      font-size: 0.61rem;
-      color: var(--muted);
-      margin-top: 0.18rem;
-      padding: 0 0.2rem;
-    }
-
-    .note-msg-time {
-      opacity: 0.7;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .note-msg-actions {
-      display: flex;
-      gap: 0.25rem;
-      opacity: 0;
-      transition: opacity 120ms;
-      margin-bottom: 0.15rem;
-    }
-
-    .note-msg:hover .note-msg-actions {
-      opacity: 1;
-    }
-
-    .note-action-btn {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 0.62rem;
-      padding: 0.08rem 0.38rem;
-      line-height: 1.5;
-      transition: background 100ms, color 100ms, border-color 100ms;
-    }
-
-    .note-action-btn:hover {
-      background: var(--surface2);
-      color: var(--text);
-    }
-
-    .note-action-btn.del:hover {
-      border-color: #f87171;
-      color: #f87171;
-    }
-
-    .note-edit-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-      min-width: 180px;
-    }
-
-    .note-edit-input {
-      background: var(--surface2);
-      border: 1px solid var(--na, #60a5fa);
-      border-radius: 8px;
-      color: var(--text);
-      font: 0.84rem/1.55 var(--font-body);
-      padding: 0.4rem 0.65rem;
-      resize: vertical;
-      min-height: 52px;
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    .note-edit-btns {
-      display: flex;
-      gap: 0.35rem;
-      justify-content: flex-end;
-    }
-
-    .note-edit-save {
-      background: var(--na, #60a5fa);
-      color: #000;
-      border: none;
-      border-radius: 6px;
-      padding: 0.22rem 0.75rem;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    .note-edit-cancel {
-      background: var(--surface2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.22rem 0.75rem;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    .note-chat-empty {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 0.78rem;
-      opacity: 0.45;
-      font-style: italic;
-    }
-
-    .note-input-row {
-      display: flex;
-      gap: 0.5rem;
-      padding: 0.65rem 1rem;
-      border-top: 1px solid var(--border);
-      align-items: flex-end;
-    }
-
-    .note-chat-input {
-      flex: 1;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 0.45rem 0.7rem;
-      color: var(--text);
-      font: 0.84rem/1.5 var(--font-body);
-      outline: none;
-      resize: none;
-      min-height: 34px;
-      max-height: 110px;
-      transition: border-color 150ms;
-    }
-
-    .note-chat-input:focus {
-      border-color: var(--border2);
-    }
-
-    .note-chat-input::placeholder {
-      color: var(--muted);
-      opacity: 0.55;
-    }
-
-    .note-send-btn {
-      background: var(--na, #60a5fa);
-      color: #000;
-      border: none;
-      border-radius: var(--r-sm);
-      padding: 0 0.9rem;
-      height: 34px;
-      font: 700 0.78rem var(--font-body);
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: opacity 150ms;
-      white-space: nowrap;
-    }
-
-    .note-send-btn:hover {
-      opacity: 0.82;
+    @media (prefers-reduced-motion: reduce) {
+      .note-panel, .note-bubble, .note-count { animation: none !important; transition: none; }
+      .notas-close, .notas-split i, .notas-split output, .note-send-btn { transition: none; }
     }
 
     /* ═══════════════════════════════════════════
@@ -9950,7 +9828,6 @@
     html[data-ui="lima"][data-tone="claro"] .activity-date,
     html[data-ui="lima"][data-tone="claro"] .agenda-sync-btn { color: #1d5fbf; }
     html[data-ui="lima"][data-tone="claro"] .kcard-sales-cuit.is-missing { color: #8a5a00; }
-    html[data-ui="lima"][data-tone="claro"] .note-ico { background: var(--ink); }
     html[data-ui="lima"][data-tone="claro"] .btn-saldo { color: #5b3fb0; }
     html[data-ui="lima"][data-tone="claro"] .btn-factura { color: #8a5a00; }
     html[data-ui="lima"][data-tone="claro"] #tab-clientes .agenda-item { background: #f1f2ea; }
@@ -11101,13 +10978,14 @@
   <!-- NOTAS -->
   <div id="notas-overlay" class="overlay" onclick="if (event.target === this) closeNotas()">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="notas-title">
-      <div class="modal-head">
-        <div style="flex:1">
-          <div class="modal-head-title" id="notas-title">Mis notas</div>
-          <div class="note-sub" id="notas-sub"></div>
+      <div class="notas-head">
+        <div>
+          <h2 id="notas-title">Mis notas</h2>
+          <p id="notas-sub"></p>
         </div>
-        <button type="button" class="modal-close" onclick="closeNotas()" aria-label="Cerrar notas"><i class="ico-ph" data-ico="x"></i></button>
+        <button type="button" class="notas-close" onclick="closeNotas()" title="Cerrar" aria-label="Cerrar notas"><i class="ico-ph" data-ico="x"></i></button>
       </div>
+      <div class="notas-tabs" id="notas-tabs" role="group" aria-label="Elegir nota"></div>
       <div class="notas-wrap" id="notas-wrap"></div>
     </div>
   </div>
@@ -20067,6 +19945,7 @@
         el.value = content;
         const cc = $(id + '-cc');
         if (cc) cc.textContent = content.length + ' car.';
+        updateNoteCount(scope, team);
       }
       const st = $(noteStatusId(scope, team));
       const dot = $(noteStatusId(scope, team) + '-dot');
@@ -20083,6 +19962,7 @@
       const msgs = parseNoteMessages(getNoteContent(scope, team));
       chat.innerHTML = buildChatHtml(msgs, scope, team);
       chat.scrollTop = chat.scrollHeight;
+      updateNoteCount(scope, team);
       if (input) input.value = inputValue;
       const st = $(noteStatusId(scope, team));
       const dot = $(noteStatusId(scope, team) + '-dot');
@@ -20143,32 +20023,259 @@
       return d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
     }
 
+    function fmtNoteDay(date) {
+      const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 864e5);
+      if (days === 0) return 'Hoy';
+      if (days === 1) return 'Ayer';
+      const text = date.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+      return text[0].toUpperCase() + text.slice(1);
+    }
+
     function buildChatHtml(msgs, scope, team) {
-      if (!msgs.length) return `<div class="note-chat-empty">Sin mensajes aún...</div>`;
+      if (!msgs.length) return `<div class="note-chat-empty">${icon('edit')}Todavía no hay mensajes. Escribí el primero.</div>`;
       const me = noteAuthorName();
       const sc = (scope || '').replace(/'/g, '');
       const tm = (team || '').replace(/'/g, '');
+      // Fecha de cada mensaje; los viejos sin hora no llevan ni separador ni hora.
+      const dates = msgs.map(m => fmtNoteTime(m.time) ? new Date(m.time) : null);
+      const dayOf = i => dates[i] ? dates[i].toDateString() : '';
+      // Mensajes seguidos de la misma persona (menos de 10 minutos) van en un mismo grupo.
+      const follows = i => i > 0 && i < msgs.length && msgs[i].author === msgs[i - 1].author && dayOf(i) === dayOf(i - 1)
+        && (dates[i] ? dates[i] - dates[i - 1] < 6e5 : true);
       return msgs.map((m, idx) => {
         const mine = m.author === me;
+        const user = getUsers().find(u => u.nombre === m.author);
+        const time = dates[idx] ? dates[idx].toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '';
+        const day = dayOf(idx) && (idx === 0 || dayOf(idx) !== dayOf(idx - 1)) ? `<div class="note-day">${esc(fmtNoteDay(dates[idx]))}</div>` : '';
         const actions = mine ? `<div class="note-msg-actions">
-      <button class="note-action-btn" onclick="startEditNoteMessage('${sc}','${tm}',${idx})">Editar</button>
-      <button class="note-action-btn del" onclick="deleteNoteMessage('${sc}','${tm}',${idx})">Eliminar</button>
+      <button type="button" class="note-action-btn" title="Editar" aria-label="Editar mensaje" onclick="startEditNoteMessage('${sc}','${tm}',${idx})">${icon('edit')}</button>
+      <button type="button" class="note-action-btn del" title="Eliminar" aria-label="Eliminar mensaje" onclick="deleteNoteMessage('${sc}','${tm}',${idx})">${icon('trash')}</button>
     </div>` : '';
-        const timeStr = fmtNoteTime(m.time);
-        return `<div class="note-msg ${mine ? 'mine' : 'other'}">
+        const cont = follows(idx);
+        return `${day}<div class="note-msg ${mine ? 'mine' : 'other'}${cont ? ' cont' : ''}${follows(idx + 1) ? ' has-next' : ''}">
+      <span class="note-ava" style="${avatarStyle(user)}" aria-hidden="true">${user ? avatarText(user) : esc(String(m.author || '?')[0])}</span>
+      <div class="note-msg-body">
+        ${cont ? '' : `<div class="note-msg-author">${mine ? 'Vos' : esc(m.author)}${time ? ` <span class="note-msg-time">${time}</span>` : ''}</div>`}
+        <div class="note-bubble"${time ? ` title="${time}"` : ''}>${esc(m.text).replace(/\n/g, '<br>')}</div>
+      </div>
       ${actions}
-      <div class="note-bubble">${esc(m.text).replace(/\n/g, '<br>')}</div>
-      <div class="note-msg-author">${esc(m.author)}${timeStr ? ` <span class="note-msg-time">· ${esc(timeStr)}</span>` : ''}</div>
     </div>`;
       }).join('');
+    }
+
+    // Número grande de cada nota: tareas sin tachar en las privadas, mensajes en los chats.
+    function updateNoteCount(scope, team) {
+      const el = $(noteDomId(scope, team) + '-n');
+      if (!el) return;
+      const content = getNoteContent(scope, team);
+      const n = scope === 'personal' ? (content.match(/^\s*☐/gm) || []).length : parseNoteMessages(content).length;
+      const text = n ? String(n) : '';
+      if (el.textContent === text) return;
+      el.textContent = text;
+      el.title = scope === 'personal' ? 'Tareas sin tachar' : 'Mensajes';
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+
+    /* Reparto del ancho entre las notas. sizes guarda la proporción de cada una (0 = plegada)
+       y se recuerda en este navegador, por cantidad de notas. */
+    const notesLayout = (() => {
+      let sizes = [], before = null, current = 0;
+      const wrap = () => $('notas-wrap');
+      const panels = () => [...wrap().querySelectorAll('.note-panel')];
+      const splits = () => [...wrap().querySelectorAll('.notas-split')];
+      const defaults = n => Array.from({ length: n }, (_, i) => i ? 1 : 1.7);
+      const key = () => 'cd-notas-anchos-' + sizes.length;
+      const valid = (list, n) => Array.isArray(list) && list.length === n && list.every(v => Number.isFinite(v) && v >= 0) && list.some(v => v > 0);
+
+      function save() { try { localStorage.setItem(key(), JSON.stringify(sizes)); } catch (_) { } }
+      function apply() {
+        const open = sizes.filter(v => v > 0);
+        const total = open.reduce((a, b) => a + b, 0);
+        panels().forEach((panel, i) => {
+          const folded = !sizes[i];
+          panel.classList.toggle('is-folded', folded);
+          panel.classList.toggle('is-current', i === current);
+          // Sobre 100 porque con flex-grow por debajo de 1 no se llena el ancho.
+          panel.style.setProperty('--w', folded ? 0 : sizes[i] / total * 100);
+          const alone = !folded && open.length === 1 && sizes.length > 1;
+          const grow = panel.querySelector('.note-grow');
+          grow.setAttribute('aria-pressed', String(alone));
+          grow.title = alone ? 'Volver a ver todas' : 'Ver solo esta nota';
+          grow.setAttribute('aria-label', grow.title);
+        });
+        splits().forEach((split, i) => {
+          const pair = sizes[i] + sizes[i + 1];
+          split.setAttribute('aria-valuenow', pair ? Math.round(sizes[i] / pair * 100) : 50);
+        });
+        document.querySelectorAll('#notas-tabs button').forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === current)));
+      }
+
+      // Lleva la barra i a la posición left (en px de pantalla, desde el borde izquierdo del par).
+      function moveTo(i, left, pair, rem) {
+        const list = panels(), min = 11 * rem, strip = 3.5 * rem;
+        const widths = list.map((panel, k) => sizes[k] ? panel.getBoundingClientRect().width : 0);
+        const split = splits()[i];
+        const even = Math.abs(left - pair / 2) < 0.5 * rem;
+        split.classList.toggle('is-even', even);
+        if (even) left = pair / 2;
+        // Pasada la mitad del mínimo se pliega; antes de eso frena en el mínimo.
+        if (left < min * 0.6 && pair - strip > min) { widths[i] = 0; widths[i + 1] = pair - strip; }
+        else if (pair - left < min * 0.6 && pair - strip > min) { widths[i] = pair - strip; widths[i + 1] = 0; }
+        else {
+          const a = pair < min * 2 ? pair / 2 : Math.max(min, Math.min(pair - min, left));
+          widths[i] = a; widths[i + 1] = pair - a;
+        }
+        sizes = widths;
+        apply();
+        const pct = Math.round(widths[i] / (widths[i] + widths[i + 1]) * 100);
+        split.querySelector('output').textContent = pct === 0 || pct === 100 ? 'Plegar' : even ? 'Iguales' : `${pct} | ${100 - pct}`;
+      }
+      function metrics(i) {
+        const a = panels()[i].getBoundingClientRect(), b = panels()[i + 1].getBoundingClientRect();
+        const zoom = wrap().getBoundingClientRect().width / wrap().offsetWidth || 1;
+        return { start: a.left, width: a.width, pair: a.width + b.width, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) * zoom };
+      }
+
+      function bind(split, i) {
+        let grab = null, frame = 0, x = 0;
+        const end = () => {
+          if (!grab) return;
+          cancelAnimationFrame(frame);
+          if (grab.moved) { moveTo(i, x - grab.start - grab.offset, grab.pair, grab.rem); before = null; save(); }
+          grab = null; frame = 0;
+          split.classList.remove('is-dragging', 'is-even');
+          wrap().classList.remove('is-dragging');
+        };
+        split.addEventListener('pointerdown', e => {
+          if (e.button) return;
+          e.preventDefault();
+          const m = metrics(i);
+          x = e.clientX;
+          grab = { ...m, offset: e.clientX - m.start - m.width, from: e.clientX, moved: false };
+          split.setPointerCapture(e.pointerId);
+        });
+        split.addEventListener('pointermove', e => {
+          if (!grab) return;
+          x = e.clientX;
+          if (!grab.moved && Math.abs(x - grab.from) < 3) return;
+          grab.moved = true;
+          split.classList.add('is-dragging');
+          wrap().classList.add('is-dragging');
+          if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (grab) moveTo(i, x - grab.start - grab.offset, grab.pair, grab.rem); });
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => split.addEventListener(type, end));
+        split.addEventListener('dblclick', reset);
+        split.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); return reset(); }
+          const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+          if (!dir) return;
+          e.preventDefault();
+          const total = sizes.reduce((a, b) => a + b, 0), pair = sizes[i] + sizes[i + 1], floor = total * 0.15;
+          if (!sizes[i] || !sizes[i + 1]) return unfold(sizes[i] ? i + 1 : i);
+          if (pair < floor * 2) return;
+          sizes[i] = Math.max(floor, Math.min(pair - floor, sizes[i] + dir * total * 0.04));
+          sizes[i + 1] = pair - sizes[i];
+          apply();
+          save();
+        });
+      }
+
+      function reset() { sizes = defaults(sizes.length); before = null; apply(); save(); }
+      function unfold(i) {
+        const open = sizes.filter(v => v > 0);
+        sizes[i] = open.reduce((a, b) => a + b, 0) / open.length;
+        apply();
+        save();
+      }
+      return {
+        mount(n) {
+          let stored = null;
+          try { stored = JSON.parse(localStorage.getItem('cd-notas-anchos-' + n)); } catch (_) { }
+          sizes = valid(stored, n) ? stored : defaults(n);
+          before = null;
+          current = Math.min(current, n - 1);
+          splits().forEach(bind);
+          apply();
+        },
+        unfold(i) { unfold(i); scrollNoteChats(); },
+        show(i) { current = i; apply(); scrollNoteChats(); },
+        // Deja una sola nota abierta; tocando de nuevo vuelve al reparto anterior.
+        solo(i) {
+          const alone = sizes.every((v, k) => k === i ? v > 0 : !v);
+          if (alone) sizes = before || defaults(sizes.length);
+          else { before = sizes; sizes = sizes.map((_, k) => k === i ? 1 : 0); }
+          if (alone) before = null;
+          apply();
+          save();
+          scrollNoteChats();
+        },
+      };
+    })();
+
+    /* Notas privadas: tareas "☐" que se tachan con un clic. Todo queda como texto común. */
+    function noteType(el, start, end, text) {
+      el.focus();
+      el.setSelectionRange(start, end);
+      // execCommand conserva el Ctrl+Z del campo; setRangeText lo borra.
+      if (!document.execCommand('insertText', false, text)) {
+        el.setRangeText(text, start, end, 'end');
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    function noteLineStart(el) { return el.value.lastIndexOf('\n', el.selectionStart - 1) + 1; }
+    function addNoteTask() {
+      const el = $('note-personal');
+      const start = noteLineStart(el), pos = el.selectionStart;
+      if (/^\s*[☐☑]/.test(el.value.slice(start))) {
+        const stop = el.value.indexOf('\n', pos);
+        return noteType(el, stop < 0 ? el.value.length : stop, stop < 0 ? el.value.length : stop, '\n☐ ');
+      }
+      noteType(el, start, start, '☐ ');
+      el.setSelectionRange(pos + 2, pos + 2);
+    }
+    function addNoteDate() {
+      const el = $('note-personal');
+      const text = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      noteType(el, el.selectionStart, el.selectionEnd, text[0].toUpperCase() + text.slice(1) + ' ');
+    }
+    function onNoteClick(el) {
+      const pos = el.selectionStart;
+      if (pos !== el.selectionEnd) return;
+      const start = noteLineStart(el);
+      const box = start + (el.value.slice(start).match(/^[ \t]*/)[0].length);
+      const char = el.value[box];
+      if ((char !== '☐' && char !== '☑') || (pos !== box && pos !== box + 1)) return;
+      noteType(el, box, box + 1, char === '☐' ? '☑' : '☐');
+    }
+    function onNoteKey(e, el) {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing || el.selectionStart !== el.selectionEnd) return;
+      const start = noteLineStart(el), line = el.value.slice(start, el.selectionStart);
+      const box = line.match(/^([ \t]*)[☐☑] ?/);
+      if (!box) return;
+      e.preventDefault();
+      if (line.length > box[0].length) noteType(el, el.selectionStart, el.selectionStart, '\n' + box[1] + '☐ ');
+      else {
+        // Renglón vacío: Enter termina la lista.
+        el.setSelectionRange(start, el.selectionStart);
+        document.execCommand('delete');
+      }
+    }
+
+    // Los chats arrancan en el último mensaje; ocultos no se pueden desplazar, por eso va al mostrarlos.
+    function scrollNoteChats() {
+      document.querySelectorAll('#notas-wrap .note-chat').forEach(chat => { chat.scrollTop = chat.scrollHeight; });
     }
 
     function openNotas() {
       closeDD();
       renderNotas();
       openOverlay('notas-overlay');
+      scrollNoteChats();
       const ta = $(noteDomId('personal', ''));
-      if (ta) ta.focus();
+      // En el celular no: abriría el teclado encima de la nota.
+      if (ta && ta.offsetWidth && window.matchMedia('(hover: hover)').matches) ta.focus();
     }
 
     function closeNotas() { closeOverlay('notas-overlay'); }
@@ -20187,36 +20294,41 @@
       $('notas-sub').textContent = isAdmin()
         ? (team === 'admin' ? 'Privadas y de administración' : 'Privadas, ' + (TEAMS[team] || team) + ' y administración')
         : 'Privadas y ' + (TEAMS[team] || team);
-      const TEAM_ACCENT = { marketing: '#60a5fa', desarrollo: '#4ade80' };
-      const SCOPE_ACCENT = { personal: '#e7ff4f', admin: '#f5cd47' };
       const SCOPE_ICON = { personal: 'lock', team: 'users', admin: 'shield' };
-      wrap.innerHTML = defs.map(def => {
+      $('notas-tabs').innerHTML = defs.map((def, i) => `<button type="button" onclick="notesLayout.show(${i})">${esc(def.title)}</button>`).join('');
+      wrap.innerHTML = defs.map((def, i) => {
         const id = noteDomId(def.scope, def.team);
         const st = noteStatusId(def.scope, def.team);
-        const accent = def.scope === 'team'
-          ? (TEAM_ACCENT[def.team] || '#60a5fa')
-          : (SCOPE_ACCENT[def.scope] || '#60a5fa');
-        const ico = SCOPE_ICON[def.scope] || 'book';
-        const head = `<div class="note-head">
-      <div class="note-head-left">
-        <div class="note-ico">${icon(ico)}</div>
-        <div>
-          <div class="note-title">${esc(def.title)}</div>
-          <div class="note-sub">${esc(def.sub)}</div>
-        </div>
-      </div>
-      <div class="note-status">
+        const ico = icon(SCOPE_ICON[def.scope] || 'book');
+        const split = i ? `<div class="notas-split" role="separator" aria-orientation="vertical" tabindex="0"
+      aria-valuemin="0" aria-valuemax="100" aria-label="Ancho entre ${esc(defs[i - 1].title)} y ${esc(def.title)}"
+      title="Arrastrá para cambiar el ancho. Doble clic: volver al original"><i></i><output></output></div>` : '';
+        const status = `<span class="note-status">
         <span class="note-status-dot" id="${st}-dot"></span>
         <span id="${st}">Guardado</span>
+      </span>`;
+        const head = `<button type="button" class="note-strip" onclick="notesLayout.unfold(${i})" title="Abrir ${esc(def.title)}">
+      <span class="note-ico">${ico}</span><b>${esc(def.title)}</b>
+    </button>
+    <div class="note-head">
+      <div class="note-ico">${ico}</div>
+      <div class="note-names">
+        <div class="note-title">${esc(def.title)}</div>
+        <div class="note-sub">${esc(def.sub)}</div>
       </div>
+      <span class="note-count" id="${id}-n"></span>
+      <button type="button" class="note-grow" onclick="notesLayout.solo(${i})">${icon('expand')}</button>
     </div>`;
 
         if (def.scope === 'personal') {
           const content = getNoteContent(def.scope, def.team);
-          return `<section class="note-panel" style="--na:${accent}">
+          return `${split}<section class="note-panel" style="--i:${i}" aria-label="${esc(def.title)}">
         ${head}
-        <textarea id="${id}" class="note-textarea" placeholder="${esc(def.placeholder)}" oninput="onNoteInput('${def.scope}','${def.team}')">${esc(content)}</textarea>
+        <textarea id="${id}" class="note-textarea" aria-label="Notas privadas" placeholder="${esc(def.placeholder)}" oninput="onNoteInput('${def.scope}','${def.team}')" onclick="onNoteClick(this)" onkeydown="onNoteKey(event, this)">${esc(content)}</textarea>
         <div class="note-footer">
+          <button type="button" class="note-tool" onclick="addNoteTask()" title="Agrega una tarea. Se tacha tocando el cuadrado">${icon('check')}Tarea</button>
+          <button type="button" class="note-tool" onclick="addNoteDate()" title="Escribe la fecha de hoy">${icon('calendar')}Fecha</button>
+          ${status}
           <span class="note-charcount" id="${id}-cc">${content.length} car.</span>
         </div>
       </section>`;
@@ -20224,22 +20336,19 @@
 
         // Chat mode (team / admin)
         const msgs = parseNoteMessages(getNoteContent(def.scope, def.team));
-        return `<section class="note-panel" style="--na:${accent}">
+        return `${split}<section class="note-panel" style="--i:${i}" aria-label="${esc(def.title)}">
       ${head}
       <div class="note-chat" id="${id}-chat">${buildChatHtml(msgs, def.scope, def.team)}</div>
       <div class="note-input-row">
-        <textarea class="note-chat-input" id="${id}-input" placeholder="${esc(def.placeholder)}"
+        <textarea class="note-chat-input" id="${id}-input" rows="1" aria-label="Mensaje para ${esc(def.title)}" placeholder="Mensaje…"
           onkeydown="onNoteChatKey(event,'${def.scope}','${def.team}')"></textarea>
-        <button class="note-send-btn" onclick="sendNoteMessage('${def.scope}','${def.team}')">Enviar</button>
+        <button type="button" class="note-send-btn" title="Enviar" aria-label="Enviar" onclick="sendNoteMessage('${def.scope}','${def.team}')">${icon('back')}</button>
       </div>
     </section>`;
       }).join('');
-
-      // Scroll chats to bottom after render
-      defs.filter(d => d.scope !== 'personal').forEach(def => {
-        const chat = $(noteDomId(def.scope, def.team) + '-chat');
-        if (chat) chat.scrollTop = chat.scrollHeight;
-      });
+      notesLayout.mount(defs.length);
+      defs.forEach(def => updateNoteCount(def.scope, def.team));
+      scrollNoteChats();
     }
 
     function onNoteChatKey(e, scope, team) {
@@ -20253,6 +20362,8 @@
       const dot = $(noteStatusId(scope, team) + '-dot');
 
       if (chat) { chat.innerHTML = buildChatHtml(msgs, scope, team); chat.scrollTop = chat.scrollHeight; }
+      const count = $(id + '-n');
+      if (count) count.textContent = msgs.length || '';
       if (dot) { dot.classList.add('saving'); dot.classList.remove('error'); }
       if (st) st.textContent = 'Guardando...';
 
@@ -20279,7 +20390,10 @@
       input.value = '';
       const existing = parseNoteMessages(getNoteContent(scope, team));
       const msgs = [...existing, { author: noteAuthorName(), text, time: new Date().toISOString() }];
-      await persistNoteMessages(scope, team, msgs);
+      const saved = persistNoteMessages(scope, team, msgs);
+      const last = $(id + '-chat').lastElementChild;
+      if (last) last.classList.add('is-new');
+      await saved;
     }
 
     async function deleteNoteMessage(scope, team, idx) {
@@ -20306,12 +20420,16 @@
       bubble.outerHTML = `<div class="note-edit-wrap">
     <textarea class="note-edit-input" id="${editId}">${esc(msgs[idx].text)}</textarea>
     <div class="note-edit-btns">
-      <button class="note-edit-cancel" onclick="renderNotas()">Cancelar</button>
+      <button class="note-edit-cancel" onclick="refreshNoteChat('${sc}','${tm}')">Cancelar</button>
       <button class="note-edit-save" onclick="saveEditNoteMessage('${sc}','${tm}',${idx})">Guardar</button>
     </div>
   </div>`;
       const ta = $(editId);
-      if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      if (ta) {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+        ta.parentElement.scrollIntoView({ block: 'nearest' });
+      }
     }
 
     async function saveEditNoteMessage(scope, team, idx) {
@@ -20338,6 +20456,7 @@
       if (cc && el) cc.textContent = el.value.length + ' car.';
       // Al cache enseguida: si la ventana se cierra y se reabre antes de guardar, el texto no se pierde.
       if (el && scope === 'personal') notesCache.personal = { ...notesCache.personal, scope, content: el.value };
+      updateNoteCount(scope, team);
       clearTimeout(noteSaveTimers[key]);
       noteSaveTimers[key] = setTimeout(() => saveNote(scope, team), 700);
     }
